@@ -43,6 +43,18 @@ export default function HistorialPlanificacionesPage() {
   const [busquedaExterno, setBusquedaExterno] = useState('')
   const [mostrarDropdownExternos, setMostrarDropdownExternos] = useState(false)
 
+  // --- NUEVOS ESTADOS COMPLEMENTARIOS PARA VIDEO Y EXPLICACIÓN DE EJERCICIOS ---
+  const [videoActivo, setVideoActivo] = useState<{ [key: string]: boolean }>({})
+  const [explicacionExpandida, setExplicacionExpandida] = useState<{ [key: string]: boolean }>({})
+
+  const toggleVideo = (id: string) => {
+    setVideoActivo(prev => ({ ...prev, [id]: !prev[id] }))
+  }
+
+  const toggleExplicacion = (id: string) => {
+    setExplicacionExpandida(prev => ({ ...prev, [id]: !prev[id] }))
+  }
+
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -104,18 +116,23 @@ export default function HistorialPlanificacionesPage() {
     }
     inicializarHistorial()
   }, [supabase])
+
   // 2. CARGAR SUB-DATOS EN CALIENTE CON DESCARGA MULTIMEDIA DE RELACIÓN CRUZADA
   useEffect(() => {
     if (!seleccionado) {
       setRutinaDetalle([])
       setAsistenciaDetalle([])
       setIsEditing(false)
+      setVideoActivo({})
+      setExplicacionExpandida({})
       return
     }
 
     async function descargarDetalles() {
       setCargandoDetalle(true)
       setMensajeExito('')
+      setVideoActivo({})
+      setExplicacionExpandida({})
 
       const { data: ejers } = await supabase
         .from('entrenamiento_ejercicios')
@@ -142,7 +159,6 @@ export default function HistorialPlanificacionesPage() {
 
     descargarDetalles()
   }, [seleccionado, supabase])
-
   // 3. EFECTO REACTIVO: FILTRADO DE LA LISTA IZQUIERDA
   useEffect(() => {
     let filtrados = [...todosLosEntrenamientos]
@@ -233,7 +249,6 @@ export default function HistorialPlanificacionesPage() {
       setGuardando(false)
     }
   }
-
   const cambiarMinutosEjercicioEdicion = (ejercicioId: string, nuevosMinutos: number) => {
     setRutinaDetalle(prev => prev.map(item => (item.ejercicio_id === ejercicioId) ? { ...item, duracion_minutos: nuevosMinutos } : item))
   }
@@ -268,6 +283,7 @@ export default function HistorialPlanificacionesPage() {
     setBusquedaExterno('')
     setMostrarDropdownExternos(false)
   }
+
   return (
     <div className="min-h-screen bg-neutral-950 text-white p-4 md:p-8 font-sans">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -322,7 +338,6 @@ export default function HistorialPlanificacionesPage() {
             Limpiar Filtros
           </button>
         </div>
-
         {/* CONTENEDOR PRINCIPAL: DOS COLUMNAS */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           
@@ -359,6 +374,7 @@ export default function HistorialPlanificacionesPage() {
               </div>
             )}
           </div>
+
           {/* COLUMNA DERECHA: MONITOR E INTERFAZ DE EDICIÓN EN CALIENTE */}
           <div className="lg:col-span-2 bg-neutral-900 border border-neutral-800 rounded-xl p-6 h-[600px] flex flex-col justify-between overflow-hidden shadow-xl">
             
@@ -420,7 +436,6 @@ export default function HistorialPlanificacionesPage() {
                     {mensajeExito}
                   </div>
                 )}
-
                 {/* CUERPO CENTRAL SCROLLEABLE INTERACTIVO */}
                 <div className="flex-1 overflow-y-auto space-y-4 pr-1">
                   
@@ -483,6 +498,12 @@ export default function HistorialPlanificacionesPage() {
                       <div className="space-y-2">
                         {rutinaDetalle.map((item, index) => {
                           const ejId = item.ejercicio_id || item.id
+                          
+                          const urlVideo = item.ejercicios?.multimedia_url || item.multimedia_url;
+                          const explicacion = item.ejercicios?.desarrollo || item.desarrollo;
+                          const esVideoVisible = !!videoActivo[ejId];
+                          const esExplicacionVisible = !!explicacionExpandida[ejId];
+
                           return (
                             <div key={index} className="bg-neutral-950 border border-neutral-800/80 p-3 rounded-xl flex flex-col gap-2 shadow-sm">
                               <div className="flex items-center justify-between gap-4 border-b border-neutral-900 pb-1.5">
@@ -491,10 +512,75 @@ export default function HistorialPlanificacionesPage() {
                                   <span className="font-bold text-neutral-300 text-[11px] ml-1">{item.ejercicios?.nombre || item.nombre}</span>
                                 </div>
                                 <div className="flex items-center gap-2 shrink-0">
+                                  {urlVideo && (
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleVideo(ejId)}
+                                      className={`text-[10px] font-bold px-2 py-0.5 rounded transition-colors ${
+                                        esVideoVisible 
+                                          ? 'bg-red-950 text-red-400 border border-red-900' 
+                                          : 'bg-emerald-950 text-emerald-400 border border-emerald-900/60 hover:bg-emerald-900/40'
+                                      }`}
+                                    >
+                                      {esVideoVisible ? 'Cerrar Video' : '📹 Ver Video'}
+                                    </button>
+                                  )}
+                                  
                                   <input type="number" value={item.duracion_minutos} disabled={!isEditing} onChange={(e) => cambiarMinutosEjercicioEdicion(ejId, parseInt(e.target.value) || 0)} className="w-10 text-center rounded border border-neutral-800 bg-neutral-900 py-0.5 text-emerald-400 text-xs" />
                                   {isEditing && <button type="button" onClick={() => quitarEjercicioEdicion(ejId)} className="text-red-400 font-bold px-1 text-xs">✕</button>}
                                 </div>
                               </div>
+
+                              {/* Sección del Reproductor de Video Inteligente Desplegable */}
+                              {esVideoVisible && urlVideo && (
+                                <div className="mt-1 w-full overflow-hidden rounded-lg bg-black border border-neutral-800 flex justify-center">
+                                  {urlVideo.includes('instagram.com') ? (
+                                    <iframe
+                                      // Limpiamos la URL para forzar el formato embebido oficial de Instagram
+                                      src={`${urlVideo.split('?')[0].replace(/\/$/, '')}/embed`}
+                                      className="w-full min-h-[420px] max-w-[400px] border-0"
+                                      scrolling="no"
+                                      allowFullScreen
+                                    />
+                                  ) : urlVideo.includes('youtube.com') || urlVideo.includes('youtu.be') ? (
+                                    <div className="aspect-video w-full">
+                                      <iframe
+                                        src={urlVideo.replace('watch?v=', 'embed/').replace('youtu.be/', '://youtube.com')}
+                                        className="w-full h-full"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowFullScreen
+                                      />
+                                    </div>
+                                  ) : (
+                                    // Para archivos directos de Supabase Storage (.mp4)
+                                    <div className="aspect-video w-full">
+                                      <video 
+                                        src={urlVideo} 
+                                        controls 
+                                        className="w-full h-full"
+                                        playsInline
+                                      />
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                              {explicacion && (
+                                <div className="pt-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleExplicacion(ejId)}
+                                    className="text-[10px] text-neutral-500 hover:text-neutral-400 transition-colors flex items-center gap-1 focus:outline-none"
+                                  >
+                                    {esExplicacionVisible ? 'Ocultar desarrollo ▲' : '📖 Ver desarrollo ▼'}
+                                  </button>
+                                  
+                                  {esExplicacionVisible && (
+                                    <p className="mt-1.5 text-[11px] text-neutral-400 leading-relaxed bg-neutral-900/60 border border-neutral-900 p-2 rounded-lg italic">
+                                      {explicacion}
+                                    </p>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           )
                         })}
