@@ -76,28 +76,20 @@ export default function PlanificacionAnualPage() {
       if (user) setUserId(user.id);
 
       const [
-        { data: clubesData },
-        { data: categoriasData },
         { data: alumnosCatsData },
         { data: subrubrosData },
       ] = await Promise.all([
-        supabase.from('clubes').select('*'),
-        supabase.from('categorias').select('*'),
         supabase.from('alumnos').select('club, categoria'),
         supabase.from('subrubros').select('nombre'),
       ]);
 
-      if (clubesData) {
-        const nombresClubes = clubesData
-          .map((c: any) => c.nombre || c.club || c.descripcion || c.titulo)
+      if (alumnosCatsData && alumnosCatsData.length > 0) {
+        setEquiposRaw(alumnosCatsData);
+
+        const nombresClubes = alumnosCatsData
+          .map((a: any) => a.club)
           .filter(Boolean) as string[];
         setClubes(Array.from(new Set(nombresClubes)).sort() as string[]);
-      }
-
-      if (categoriasData && categoriasData.length > 0) {
-        setEquiposRaw(categoriasData);
-      } else if (alumnosCatsData && alumnosCatsData.length > 0) {
-        setEquiposRaw(alumnosCatsData);
       }
 
       if (subrubrosData) {
@@ -106,21 +98,27 @@ export default function PlanificacionAnualPage() {
       }
     }
     cargarBase();
-  }, [supabase]);
+  }, []);
 
+  // Limpia la categoría elegida cada vez que cambiás de club
+  useEffect(() => {
+    setCategoriaSel('');
+  }, [clubSel]);
 
   const categoriasDisponibles = useMemo(() => {
     if (!clubSel) return [];
-    const filtrados = equiposRaw.filter((eq: any) => {
-      if (!eq.club && !eq.club_nombre) return true;
-      return (eq.club || eq.club_nombre) === clubSel;
-    });
-    const lista = filtrados.length > 0 ? filtrados : equiposRaw;
-    const nombres = lista
-      .map((eq: any) => eq.categoria || eq.nombre || eq.equipo)
+    
+    const filtrados = equiposRaw.filter(
+      (eq: any) => eq.club?.trim() === clubSel.trim()
+    );
+
+    const nombres = filtrados
+      .map((eq: any) => eq.categoria)
       .filter(Boolean) as string[];
+
     return Array.from(new Set(nombres)).sort() as string[];
   }, [clubSel, equiposRaw]);
+
   const recargarDatosPlanificacion = async () => {
     if (!clubSel || !categoriaSel) {
       setHorarios([]);
