@@ -75,20 +75,30 @@ export default function PlanificacionAnualPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) setUserId(user.id);
 
-      const [{ data: clubesData }, { data: equiposData }, { data: subrubrosData }] = await Promise.all([
+      const [
+        { data: clubesData },
+        { data: categoriasData },
+        { data: alumnosCatsData },
+        { data: subrubrosData },
+      ] = await Promise.all([
         supabase.from('clubes').select('*'),
-        supabase.from('equipos').select('*'),
+        supabase.from('categorias').select('*'),
+        supabase.from('alumnos').select('club, categoria'),
         supabase.from('subrubros').select('nombre'),
       ]);
 
       if (clubesData) {
         const nombresClubes = clubesData
-          .map((c: any) => c.nombre || c.club || c.descripcion)
+          .map((c: any) => c.nombre || c.club || c.descripcion || c.titulo)
           .filter(Boolean) as string[];
         setClubes(Array.from(new Set(nombresClubes)).sort() as string[]);
       }
 
-      if (equiposData) setEquiposRaw(equiposData);
+      if (categoriasData && categoriasData.length > 0) {
+        setEquiposRaw(categoriasData);
+      } else if (alumnosCatsData && alumnosCatsData.length > 0) {
+        setEquiposRaw(alumnosCatsData);
+      }
 
       if (subrubrosData) {
         const objs = subrubrosData.map((s: any) => s.nombre).filter(Boolean) as string[];
@@ -97,6 +107,7 @@ export default function PlanificacionAnualPage() {
     }
     cargarBase();
   }, [supabase]);
+
 
   const categoriasDisponibles = useMemo(() => {
     if (!clubSel) return [];
