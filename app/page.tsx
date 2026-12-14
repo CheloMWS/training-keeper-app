@@ -19,7 +19,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-100 dark:bg-neutral-950 text-neutral-900 dark:text-white p-6 transition-colors duration-300 ...">
+    <div className="min-h-screen bg-neutral-100 dark:bg-neutral-950 text-neutral-900 dark:text-white p-6 transition-colors duration-300">
   
       <div className="max-w-6xl mx-auto bg-neutral-900 border border-neutral-800 rounded-xl p-8 shadow-2xl space-y-8">
         
@@ -37,7 +37,7 @@ export default function HomePage() {
           </button>
         </div>
 
-        {/* Grilla de 5 Módulos */}
+        {/* Grilla de Módulos */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           
           {/* 1. Catálogo */}
@@ -85,7 +85,22 @@ export default function HomePage() {
             </button>
           </div>
 
-          {/* 4. Historial Temporada */}
+          {/* 4. Planificación Anual */}
+          <div className="bg-neutral-950 p-6 rounded-xl border border-neutral-800 flex flex-col justify-between hover:border-neutral-700 transition-colors shadow-lg">
+            <div>
+              <div className="text-xl mb-2 text-emerald-400">🗓️</div>
+              <h3 className="text-base font-bold text-neutral-100 mb-1">Planificación Anual</h3>
+              <p className="text-neutral-400 text-xs mb-6 leading-relaxed">Configurá horarios disponibles y asigná objetivos por semana, mes o arquero.</p>
+            </div>
+            <button 
+              onClick={() => router.push('/planificacion_anual')}
+              className="w-full text-center py-2 bg-neutral-900 border border-neutral-800 hover:border-emerald-500/50 hover:text-emerald-400 rounded-lg text-xs font-semibold transition-all"
+            >
+              Planificar Temporada
+            </button>
+          </div>
+
+          {/* 5. Historial Temporada */}
           <div className="bg-neutral-950 p-6 rounded-xl border border-neutral-800 flex flex-col justify-between hover:border-neutral-700 transition-colors shadow-lg">
             <div>
               <div className="text-xl mb-2 text-emerald-400">📜</div>
@@ -99,7 +114,8 @@ export default function HomePage() {
               Ver Historial
             </button>
           </div>
-          {/* 5. Gestión de Datos */}
+
+          {/* 6. Gestión de Datos */}
           <div className="bg-neutral-950 p-6 rounded-xl border border-neutral-800 flex flex-col justify-between hover:border-neutral-700 transition-colors shadow-lg">
             <div>
               <div className="text-xl mb-2 text-emerald-400">⚙</div>
@@ -114,12 +130,12 @@ export default function HomePage() {
             </button>
           </div>
 
-          {/* 6. Reportes y Estadísticas */}
+          {/* 7. Reportes y Estadísticas */}
           <div className="bg-neutral-950 p-6 rounded-xl border border-neutral-800 flex flex-col justify-between hover:border-neutral-700 transition-colors shadow-lg">
             <div>
               <div className="text-xl mb-2 text-emerald-400">📊</div>
               <h3 className="text-base font-bold text-neutral-100 mb-1">Reportes y Estadísticas</h3>
-              <p className="text-neutral-400 text-xs mb-6 leading-relaxed">Generá reportes de asistencia, rendimiento técnico y minutos acumulados.</p>
+              <p className="text-neutral-400 text-xs mb-6 leading-relaxed">Generá reportes de asistencia, catálogo, planificación anual y avance real.</p>
             </div>
             <button 
               onClick={() => router.push('/reportes')}
@@ -133,7 +149,7 @@ export default function HomePage() {
 
         {/* Pie de página */}
         <div className="text-center pt-4 border-t border-neutral-800 text-[11px] text-neutral-600">
-          Training Keeper App v1.3 — Interfaz Unificada Neutral-Emerald
+          Training Keeper App v1.4 — Interfaz Unificada Neutral-Emerald
         </div>
 
       </div>

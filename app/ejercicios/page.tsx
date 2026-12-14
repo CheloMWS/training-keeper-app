@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link'; 
 import { supabase } from '@/supabaseClient';
 
@@ -19,24 +19,81 @@ export default function CargarEjercicio() {
   // Catálogos cargados dinámicamente desde Supabase
   const [rubrosDB, setRubrosDB] = useState<any[]>([]);
   const [subrubrosDB, setSubrubrosDB] = useState<any[]>([]);
-  const [objetivosFiltrados, setObjetivosFiltrados] = useState<any[]>([]); // ← Lista reactiva limpia
+  const [objetivosFiltrados, setObjetivosFiltrados] = useState<any[]>([]);
   
+  // Buscador rápido dentro de los objetivos del rubro seleccionado
+  const [busquedaObjetivo, setBusquedaObjetivo] = useState('');
+  const [generandoCodigo, setGenerandoCodigo] = useState(false);
+
   // ID del usuario logueado para cumplir con la integridad de la base de datos
   const [userId, setUserId] = useState<string | null>(null);
 
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
 
+  // Función auxiliar: genera el código PREFIJO + 4 dígitos verificando que no exista
+  const generarSiguienteCodigoUnico = async (nombreRubro: string): Promise<string> => {
+    if (!nombreRubro || nombreRubro.trim() === '') return '';
+
+    const prefijo = nombreRubro
+      .trim()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z]/g, '')
+      .substring(0, 3)
+      .toUpperCase()
+      .padEnd(3, 'X');
+
+    const { data: existentes, error } = await supabase
+      .from('ejercicios')
+      .select('codigo')
+      .ilike('codigo', `${prefijo}%`);
+
+    if (error) {
+      console.error('Error consultando códigos existentes:', error);
+      return `${prefijo}0001`;
+    }
+
+    const codigosUsados = new Set<string>();
+    let maxNumero = 0;
+
+    if (existentes && existentes.length > 0) {
+      existentes.forEach((item: { codigo: string | null }) => {
+        if (!item.codigo) return;
+        const limpio = item.codigo.trim().toUpperCase();
+        codigosUsados.add(limpio);
+
+        if (limpio.startsWith(prefijo)) {
+          const num = parseInt(limpio.slice(3), 10);
+          if (!isNaN(num) && num > maxNumero) {
+            maxNumero = num;
+          }
+        }
+      });
+    }
+
+    // Toma el mayor entre el número más alto encontrado y la cantidad existente + 1
+    let siguiente = Math.max(maxNumero, codigosUsados.size) + 1;
+    let candidato = `${prefijo}${String(siguiente).padStart(4, '0')}`;
+
+    // Garantiza que nunca devuelva un código ya existente
+    while (codigosUsados.has(candidato)) {
+      siguiente++;
+      candidato = `${prefijo}${String(siguiente).padStart(4, '0')}`;
+    }
+
+    return candidato;
+  };
+
   // 1. CARGAR LOS RUBROS, OBJETIVOS Y USUARIO ACTUAL DESDE SUPABASE
   useEffect(() => {
     const descargarDatosIniciales = async () => {
       const { data: rubros } = await supabase.from('rubros').select('*');
-      const { data: subrubros } = await supabase.from('subrubros').select('*'); // Mantiene lectura de tu tabla actual
+      const { data: subrubros } = await supabase.from('subrubros').select('*');
 
       if (rubros) setRubrosDB(rubros);
       if (subrubros) setSubrubrosDB(subrubros);
 
-      // Obtener la sesión del usuario actual
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         setUserId(user.id);
@@ -46,9 +103,19 @@ export default function CargarEjercicio() {
     descargarDatosIniciales();
   }, []);
 
-  // 2. EFECTO REACTIVO: Filtra los objetivos de la lista según el rubro táctico elegido
+  // 2. EFECTO REACTIVO: Filtra objetivos y genera el código automático según el Tipo (Rubro)
   useEffect(() => {
-    if (formData.rubro) {
+    let cancelado = false;
+
+    const actualizarPorRubro = async () => {
+      setBusquedaObjetivo('');
+
+      if (!formData.rubro) {
+        setObjetivosFiltrados([]);
+        setFormData(prev => ({ ...prev, objetivo: '', codigo: '' }));
+        return;
+      }
+
       const rubroActual = rubrosDB.find(r => r.nombre === formData.rubro);
       if (rubroActual) {
         const filtrados = subrubrosDB.filter(s => s.rubro_id === rubroActual.id);
@@ -56,13 +123,42 @@ export default function CargarEjercicio() {
       } else {
         setObjetivosFiltrados([]);
       }
-    } else {
-      setObjetivosFiltrados([]);
-    }
-    setFormData(prev => ({ ...prev, objetivo: '' }));
+
+      setGenerandoCodigo(true);
+      const nuevoCodigo = await generarSiguienteCodigoUnico(formData.rubro);
+      if (!cancelado) {
+        setFormData(prev => ({ ...prev, objetivo: '', codigo: nuevoCodigo }));
+        setGenerandoCodigo(false);
+      }
+    };
+
+    actualizarPorRubro();
+
+    return () => {
+      cancelado = true;
+    };
   }, [formData.rubro, rubrosDB, subrubrosDB]);
 
+  // Lista final de objetivos aplicando el buscador de texto
+  const objetivosVisibles = useMemo(() => {
+    if (!busquedaObjetivo.trim()) return objetivosFiltrados;
+    const termino = busquedaObjetivo
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+    return objetivosFiltrados.filter(o =>
+      (o.nombre || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .includes(termino)
+    );
+  }, [objetivosFiltrados, busquedaObjetivo]);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    // Bloqueamos cualquier intento de edición manual sobre 'codigo'
+    if (e.target.name === 'codigo') return;
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
@@ -72,32 +168,50 @@ export default function CargarEjercicio() {
     setMensaje({ tipo: '', texto: '' });
 
     try {
+      // Verificación final antes de guardar: confirmamos que el código siga libre
+      let codigoFinal = formData.codigo.trim();
+      if (!codigoFinal && formData.rubro) {
+        codigoFinal = await generarSiguienteCodigoUnico(formData.rubro);
+      } else if (codigoFinal) {
+        const { data: yaExiste } = await supabase
+          .from('ejercicios')
+          .select('id')
+          .eq('codigo', codigoFinal)
+          .maybeSingle();
+
+        if (yaExiste) {
+          codigoFinal = await generarSiguienteCodigoUnico(formData.rubro);
+        }
+      }
+
       const { error } = await supabase
         .from('ejercicios')
         .insert([
           {
-            codigo: formData.codigo.trim(),
+            codigo: codigoFinal,
             nombre: formData.nombre.trim(),
             desarrollo: formData.desarrollo.trim(),
             cantidad_jugadores: formData.cantidad_jugadores.trim(),
             rubro: formData.rubro,
             club_asociado: formData.club_asociado.trim(),
             multimedia_url: formData.multimedia_url.trim(),
-            // Inyectamos el valor en espejo en ambos campos para sincronía total con dBeaver
             subrubro: formData.objetivo,
             objetivos: formData.objetivo,
-            // Inyectamos el identificador del usuario que crea el registro
             user_id: userId 
           }
         ]);
 
       if (error) throw error;
 
-      setMensaje({ tipo: 'exito', texto: '¡Ejercicio táctico guardado exitosamente por Objetivo! 🚀' });
+      setMensaje({
+        tipo: 'exito',
+        texto: `¡Ejercicio táctico guardado exitosamente con el código ${codigoFinal}! 🚀`
+      });
       setFormData({
         codigo: '', nombre: '', desarrollo: '', objetivo: '',
         cantidad_jugadores: '', rubro: '', club_asociado: '', multimedia_url: ''
       });
+      setBusquedaObjetivo('');
 
     } catch (error: any) {
       console.error(error);
@@ -135,8 +249,19 @@ export default function CargarEjercicio() {
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">Código Unique</label>
-              <input type="text" name="codigo" required placeholder="Ej: KEE-001" value={formData.codigo} onChange={handleChange} className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">
+                Código Único (Auto)
+              </label>
+              <input
+                type="text"
+                name="codigo"
+                required
+                readOnly
+                tabIndex={-1}
+                placeholder={generandoCodigo ? 'Generando...' : 'Automático según Tipo'}
+                value={generandoCodigo ? 'Generando...' : formData.codigo}
+                className="w-full bg-neutral-950/70 border border-neutral-800 rounded-lg px-4 py-2.5 text-sm font-mono font-bold text-emerald-400 cursor-not-allowed select-none focus:outline-none"
+              />
             </div>
             <div className="md:col-span-2">
               <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">Nombre del Ejercicio</label>
@@ -164,6 +289,15 @@ export default function CargarEjercicio() {
             
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">Objetivo Principal</label>
+              {formData.rubro && objetivosFiltrados.length > 0 && (
+                <input
+                  type="text"
+                  value={busquedaObjetivo}
+                  onChange={(e) => setBusquedaObjetivo(e.target.value)}
+                  placeholder="🔍 Buscar objetivo..."
+                  className="w-full mb-2 bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-1.5 text-xs text-neutral-200 placeholder:text-neutral-500 focus:outline-none focus:border-emerald-500"
+                />
+              )}
               <select 
                 name="objetivo" 
                 required 
@@ -172,8 +306,14 @@ export default function CargarEjercicio() {
                 disabled={!formData.rubro}
                 className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500 text-neutral-300 disabled:bg-neutral-950 disabled:text-neutral-600"
               >
-                <option value="">{formData.rubro ? "Seleccionar Objetivo..." : "Primero elija un Tipo"}</option>
-                {objetivosFiltrados.map(o => (
+                <option value="">
+                  {!formData.rubro
+                    ? 'Primero elija un Tipo'
+                    : objetivosVisibles.length === 0
+                      ? 'Sin coincidencias...'
+                      : 'Seleccionar Objetivo...'}
+                </option>
+                {objetivosVisibles.map(o => (
                   <option key={o.id} value={o.nombre}>{o.nombre}</option>
                 ))}
               </select>
@@ -204,7 +344,7 @@ export default function CargarEjercicio() {
           <div className="flex justify-end pt-4">
             <button 
               type="submit" 
-              disabled={cargando}
+              disabled={cargando || generandoCodigo}
               className="bg-emerald-600 hover:bg-emerald-500 disabled:bg-neutral-800 disabled:text-neutral-500 text-white font-semibold text-sm uppercase tracking-wide px-8 py-3 rounded-lg shadow-md transition-all transform hover:scale-[1.02] active:scale-[0.98]"
             >
               {cargando ? 'Guardando...' : 'Guardar Ejercicio'}
@@ -216,4 +356,3 @@ export default function CargarEjercicio() {
     </div>
   );
 }
-
