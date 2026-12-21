@@ -100,14 +100,12 @@ export default function PlanificacionAnualPage() {
     cargarBase();
   }, []);
 
-  // Limpia la categoría elegida cada vez que cambiás de club
   useEffect(() => {
     setCategoriaSel('');
   }, [clubSel]);
 
   const categoriasDisponibles = useMemo(() => {
     if (!clubSel) return [];
-    
     const filtrados = equiposRaw.filter(
       (eq: any) => eq.club?.trim() === clubSel.trim()
     );
@@ -118,7 +116,6 @@ export default function PlanificacionAnualPage() {
 
     return Array.from(new Set(nombres)).sort() as string[];
   }, [clubSel, equiposRaw]);
-
   const recargarDatosPlanificacion = async () => {
     if (!clubSel || !categoriaSel) {
       setHorarios([]);
@@ -358,18 +355,22 @@ export default function PlanificacionAnualPage() {
     });
   }, [planObjetivos, mesSel, semanaSel]);
   return (
-    <div className="min-h-screen bg-neutral-950 text-white p-6 md:p-12 font-sans">
-      <div className="max-w-7xl mx-auto bg-neutral-900 border border-neutral-800 rounded-xl p-8 shadow-2xl space-y-6">
+    <div className="min-h-screen bg-neutral-950 text-white p-3 sm:p-6 md:p-12 pb-20 sm:pb-12 font-sans">
+      <div className="max-w-7xl mx-auto bg-neutral-900 border border-neutral-800 rounded-xl p-4 sm:p-8 shadow-2xl space-y-5 sm:space-y-6">
         
         {/* ENCABEZADO */}
-        <div className="border-b border-neutral-800 pb-6 flex justify-between items-center">
+        <div className="border-b border-neutral-800 pb-5 sm:pb-6 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-emerald-400">TRAINING KEEPER APP</h1>
-            <p className="text-neutral-400 text-sm mt-1">Planificación Anual — Horarios Disponibles y Objetivos</p>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-emerald-400">
+              TRAINING KEEPER APP
+            </h1>
+            <p className="text-neutral-400 text-xs sm:text-sm mt-1">
+              Planificación Anual — Horarios Disponibles y Objetivos
+            </p>
           </div>
           <Link
             href="/"
-            className="text-xs text-neutral-400 hover:text-emerald-400 border border-neutral-800 px-3 py-1.5 rounded-lg transition-colors bg-neutral-950"
+            className="w-full sm:w-auto text-center text-xs font-medium text-neutral-400 hover:text-emerald-400 border border-neutral-800 px-3.5 py-2 sm:py-1.5 rounded-lg transition-colors bg-neutral-950 active:scale-95"
           >
             ← Volver al Menú
           </Link>
@@ -389,7 +390,7 @@ export default function PlanificacionAnualPage() {
         )}
 
         {/* BARRA DE CONTEXTO: CLUB + EQUIPO + AÑO */}
-        <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800 grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+        <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 items-end">
           <div>
             <label className="text-[10px] text-neutral-500 uppercase block mb-1 font-semibold tracking-wider">Club</label>
             <select
@@ -399,7 +400,7 @@ export default function PlanificacionAnualPage() {
                 setCategoriaSel('');
                 setPlanEditandoIndividual(null);
               }}
-              className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100 focus:border-emerald-500/50 focus:outline-none"
+              className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 sm:py-2 text-neutral-100 focus:border-emerald-500/50 focus:outline-none"
             >
               <option value="">-- Seleccionar Club --</option>
               {clubes.map((c, idx) => (
@@ -417,7 +418,7 @@ export default function PlanificacionAnualPage() {
                 setPlanEditandoIndividual(null);
               }}
               disabled={!clubSel}
-              className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100 focus:border-emerald-500/50 focus:outline-none disabled:opacity-30"
+              className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 sm:py-2 text-neutral-100 focus:border-emerald-500/50 focus:outline-none disabled:opacity-30"
             >
               <option value="">-- Seleccionar Equipo --</option>
               {categoriasDisponibles.map((cat, idx) => (
@@ -431,7 +432,7 @@ export default function PlanificacionAnualPage() {
             <select
               value={anioSel}
               onChange={(e) => setAnioSel(Number(e.target.value))}
-              className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100 focus:border-emerald-500/50 focus:outline-none"
+              className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 sm:py-2 text-neutral-100 focus:border-emerald-500/50 focus:outline-none"
             >
               {[anioActual - 1, anioActual, anioActual + 1, anioActual + 2].map((a) => (
                 <option key={a} value={a}>{a}</option>
@@ -439,65 +440,65 @@ export default function PlanificacionAnualPage() {
             </select>
           </div>
 
-          <div className="text-right">
+          <div className="sm:text-right">
             <span className="text-[10px] text-neutral-500 uppercase block mb-1 font-semibold tracking-wider">Plantel</span>
-            <div className="bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2 text-xs font-mono font-bold text-emerald-400">
+            <div className="bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2.5 sm:py-2 text-xs font-mono font-bold text-emerald-400">
               {clubSel && categoriaSel ? `${alumnosEquipo.length} arqueros` : '-'}
             </div>
           </div>
         </div>
+
         {!clubSel || !categoriaSel ? (
-          <div className="bg-neutral-950 p-12 rounded-xl border border-neutral-800 text-center text-neutral-500 text-xs">
+          <div className="bg-neutral-950 p-8 sm:p-12 rounded-xl border border-neutral-800 text-center text-neutral-500 text-xs">
             <span className="text-3xl block mb-2">🗓️</span>
             Seleccioná un <strong>Club</strong> y un <strong>Equipo</strong> arriba para configurar sus horarios disponibles y armar su planificación anual.
           </div>
         ) : (
           <>
             {/* TARJETAS DE RESUMEN AUTOMÁTICO DE HORAS DISPONIBLES */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-neutral-950 border border-neutral-800 p-4 rounded-xl">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+              <div className="bg-neutral-950 border border-neutral-800 p-3.5 sm:p-4 rounded-xl">
                 <span className="text-[10px] text-neutral-500 uppercase font-bold block">Disponibilidad Semanal</span>
-                <span className="text-xl font-extrabold font-mono text-white mt-1 block">
-                  {resumenHoras.horasSemanales} hs <span className="text-xs text-neutral-500">({resumenHoras.minutosSemanales}m)</span>
+                <span className="text-lg sm:text-xl font-extrabold font-mono text-white mt-1 block">
+                  {resumenHoras.horasSemanales} hs <span className="text-[11px] sm:text-xs text-neutral-500 block sm:inline">({resumenHoras.minutosSemanales}m)</span>
                 </span>
               </div>
-              <div className="bg-neutral-950 border border-neutral-800 p-4 rounded-xl">
+              <div className="bg-neutral-950 border border-neutral-800 p-3.5 sm:p-4 rounded-xl">
                 <span className="text-[10px] text-neutral-500 uppercase font-bold block">
                   Disponible en {MESES.find(m => m.valor === mesSel)?.nombre}
                 </span>
-                <span className="text-xl font-extrabold font-mono text-emerald-400 mt-1 block">
-                  {resumenHoras.horasMesActual} hs <span className="text-xs text-neutral-500">({resumenHoras.minutosMesActual}m)</span>
+                <span className="text-lg sm:text-xl font-extrabold font-mono text-emerald-400 mt-1 block">
+                  {resumenHoras.horasMesActual} hs <span className="text-[11px] sm:text-xs text-neutral-500 block sm:inline">({resumenHoras.minutosMesActual}m)</span>
                 </span>
               </div>
-              <div className="bg-neutral-950 border border-neutral-800 p-4 rounded-xl">
+              <div className="bg-neutral-950 border border-neutral-800 p-3.5 sm:p-4 rounded-xl">
                 <span className="text-[10px] text-neutral-500 uppercase font-bold block">Saldo Libre del Mes</span>
-                <span className={`text-xl font-extrabold font-mono mt-1 block ${
+                <span className={`text-lg sm:text-xl font-extrabold font-mono mt-1 block ${
                   resumenHoras.minutosLibresMes < 0 ? 'text-red-400' : 'text-amber-400'
                 }`}>
                   {resumenHoras.minutosLibresMes} min
                 </span>
               </div>
-              <div className="bg-neutral-950 border border-neutral-800 p-4 rounded-xl">
+              <div className="bg-neutral-950 border border-neutral-800 p-3.5 sm:p-4 rounded-xl">
                 <span className="text-[10px] text-neutral-500 uppercase font-bold block">Total Anual ({anioSel})</span>
-                <span className="text-xl font-extrabold font-mono text-neutral-200 mt-1 block">
+                <span className="text-lg sm:text-xl font-extrabold font-mono text-neutral-200 mt-1 block">
                   {resumenHoras.horasAnioCompleto} hs
                 </span>
               </div>
             </div>
-
             {/* BLOQUE 1: CONFIGURACIÓN DE HORARIOS SEMANALES */}
-            <div className="bg-neutral-950 p-5 rounded-xl border border-neutral-800 space-y-4">
+            <div className="bg-neutral-950 p-4 sm:p-5 rounded-xl border border-neutral-800 space-y-4">
               <div className="text-xs font-bold text-neutral-300 uppercase tracking-wider border-b border-neutral-800 pb-2">
                 1. Grilla de Horarios Semanales ({clubSel} — {categoriaSel})
               </div>
 
-              <form onSubmit={handleAgregarHorario} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+              <form onSubmit={handleAgregarHorario} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 items-end">
                 <div>
                   <label className="text-[10px] text-neutral-500 uppercase block mb-1 font-semibold">Día</label>
                   <select
                     value={nuevoDia}
                     onChange={(e) => setNuevoDia(Number(e.target.value))}
-                    className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100"
+                    className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 sm:py-2 text-neutral-100"
                   >
                     {DIAS_SEMANA.map((d) => (
                       <option key={d.valor} value={d.valor}>{d.nombre}</option>
@@ -511,7 +512,7 @@ export default function PlanificacionAnualPage() {
                     value={horaInicio}
                     onChange={(e) => setHoraInicio(e.target.value)}
                     required
-                    className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100"
+                    className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 sm:py-2 text-neutral-100 [color-scheme:dark]"
                   />
                 </div>
                 <div>
@@ -521,16 +522,17 @@ export default function PlanificacionAnualPage() {
                     value={horaFin}
                     onChange={(e) => setHoraFin(e.target.value)}
                     required
-                    className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100"
+                    className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 sm:py-2 text-neutral-100 [color-scheme:dark]"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase py-2 px-4 rounded-lg transition-colors"
+                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase py-3 sm:py-2 px-4 rounded-lg transition-colors active:scale-95"
                 >
                   + Agregar Día
                 </button>
               </form>
+
               {horarios.length === 0 ? (
                 <p className="text-xs text-neutral-600 italic">Aún no hay días cargados para este equipo.</p>
               ) : (
@@ -540,16 +542,18 @@ export default function PlanificacionAnualPage() {
                     return (
                       <div
                         key={h.id}
-                        className="flex items-center gap-2 bg-neutral-900 border border-neutral-800 px-3 py-1.5 rounded-lg text-xs"
+                        className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto bg-neutral-900 border border-neutral-800 px-3.5 py-2 sm:py-1.5 rounded-lg text-xs"
                       >
-                        <span className="font-bold text-emerald-400">{diaTexto}</span>
-                        <span className="font-mono text-neutral-300">
-                          {h.hora_inicio?.slice(0, 5)} a {h.hora_fin?.slice(0, 5)} ({h.minutos_bloque}m)
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-emerald-400">{diaTexto}</span>
+                          <span className="font-mono text-neutral-300">
+                            {h.hora_inicio?.slice(0, 5)} a {h.hora_fin?.slice(0, 5)} ({h.minutos_bloque}m)
+                          </span>
+                        </div>
                         <button
                           type="button"
                           onClick={() => handleEliminarHorario(h.id)}
-                          className="text-red-400 hover:text-red-300 ml-1 font-bold"
+                          className="text-red-400 hover:text-red-300 ml-1 font-bold p-1 active:scale-95"
                           title="Eliminar horario"
                         >
                           ✕
@@ -560,21 +564,20 @@ export default function PlanificacionAnualPage() {
                 </div>
               )}
             </div>
-
             {/* BLOQUE 2: PLANIFICACIÓN DE OBJETIVOS (MES / SEMANA) */}
-            <div className="bg-neutral-950 p-5 rounded-xl border border-neutral-800 space-y-4">
-              <div className="flex flex-wrap justify-between items-center border-b border-neutral-800 pb-3 gap-3">
+            <div className="bg-neutral-950 p-4 sm:p-5 rounded-xl border border-neutral-800 space-y-4">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-neutral-800 pb-3 gap-3">
                 <div className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
                   2. Objetivos Planificados del Equipo
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
                   <select
                     value={mesSel}
                     onChange={(e) => {
                       setMesSel(Number(e.target.value));
                       setPlanEditandoIndividual(null);
                     }}
-                    className="text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-emerald-400 font-bold"
+                    className="w-full sm:w-auto text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 sm:py-1.5 text-emerald-400 font-bold"
                   >
                     {MESES.map((m) => (
                       <option key={m.valor} value={m.valor}>{m.nombre}</option>
@@ -583,7 +586,7 @@ export default function PlanificacionAnualPage() {
                   <select
                     value={semanaSel}
                     onChange={(e) => setSemanaSel(Number(e.target.value))}
-                    className="text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-neutral-200"
+                    className="w-full sm:w-auto text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 sm:py-1.5 text-neutral-200"
                   >
                     <option value={0}>Todo el Mes</option>
                     <option value={1}>Semana 1</option>
@@ -604,7 +607,7 @@ export default function PlanificacionAnualPage() {
                     onChange={(e) => setNuevoObjetivo(e.target.value)}
                     placeholder="Elegir o escribir objetivo..."
                     required
-                    className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100"
+                    className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 sm:py-2 text-neutral-100"
                   />
                   <datalist id="lista-objetivos-plan">
                     {objetivosCatalogo.map((obj, i) => (
@@ -621,7 +624,7 @@ export default function PlanificacionAnualPage() {
                     value={minutosObjetivo}
                     onChange={(e) => setMinutosObjetivo(Number(e.target.value))}
                     required
-                    className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100 font-mono"
+                    className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 sm:py-2 text-neutral-100 font-mono"
                   />
                 </div>
                 <div>
@@ -631,89 +634,135 @@ export default function PlanificacionAnualPage() {
                     value={notasObjetivo}
                     onChange={(e) => setNotasObjetivo(e.target.value)}
                     placeholder="Ej: Énfasis en perfil izquierdo"
-                    className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100"
+                    className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 sm:py-2 text-neutral-100"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase py-2 px-4 rounded-lg transition-colors"
+                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase py-3 sm:py-2 px-4 rounded-lg transition-colors active:scale-95"
                 >
                   + Planificar
                 </button>
               </form>
-              {/* TABLA DE OBJETIVOS PLANIFICADOS EN EL PERÍODO */}
-              <div className="overflow-x-auto pt-2">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-neutral-800 text-neutral-400 font-bold uppercase text-[10px]">
-                      <th className="pb-2 w-28">Período</th>
-                      <th className="pb-2">Objetivo Grupal</th>
-                      <th className="pb-2 text-right w-24">Minutos</th>
-                      <th className="pb-2 text-center w-36">Individual</th>
-                      <th className="pb-2 text-right w-16">Acción</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-neutral-800/50">
-                    {objetivosVisiblesPeriodo.length === 0 ? (
-                      <tr>
-                        <td colSpan={5} className="py-6 text-center text-neutral-600 italic">
-                          No hay objetivos planificados para este mes/semana.
-                        </td>
-                      </tr>
-                    ) : (
-                      objetivosVisiblesPeriodo.map((p) => {
-                        const cantAjustes = ajustesIndividuales.filter(a => a.planificacion_id === p.id).length;
-                        return (
-                          <tr key={p.id} className="hover:bg-neutral-900/40">
-                            <td className="py-2.5 font-mono text-neutral-400">
+
+              {objetivosVisiblesPeriodo.length === 0 ? (
+                <p className="py-6 text-center text-xs text-neutral-600 italic bg-neutral-900/30 rounded-xl border border-dashed border-neutral-800">
+                  No hay objetivos planificados para este mes/semana.
+                </p>
+              ) : (
+                <>
+                  {/* 📱 VISTA MÓVIL: TARJETAS TÁCTILES (< 768px) */}
+                  <div className="space-y-3 md:hidden pt-1">
+                    {objetivosVisiblesPeriodo.map((p) => {
+                      const cantAjustes = ajustesIndividuales.filter(a => a.planificacion_id === p.id).length;
+                      return (
+                        <div key={p.id} className="bg-neutral-900 border border-neutral-800/90 p-3.5 rounded-xl flex flex-col gap-2.5">
+                          <div className="flex justify-between items-center gap-2">
+                            <span className="text-[11px] font-mono text-neutral-400 bg-neutral-950 border border-neutral-800 px-2 py-0.5 rounded">
                               {p.semana_mes === 0 ? 'Todo el Mes' : `Semana ${p.semana_mes}`}
-                            </td>
-                            <td className="py-2.5 font-bold text-emerald-400">
-                              {p.objetivo}
-                              {p.notas && <span className="block text-[10px] text-neutral-500 font-normal">{p.notas}</span>}
-                            </td>
-                            <td className="py-2.5 text-right font-mono font-bold text-neutral-200">{p.minutos_planificados}m</td>
-                            <td className="py-2.5 text-center">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setPlanEditandoIndividual(p);
-                                  setObjetivoInd(p.objetivo);
-                                  setMinutosInd(p.minutos_planificados);
-                                }}
-                                className="text-[10px] font-bold px-2.5 py-1 rounded bg-neutral-900 border border-neutral-700 hover:border-emerald-500 text-neutral-200"
-                              >
-                                👤 Arqueros {cantAjustes > 0 ? `(${cantAjustes})` : ''}
-                              </button>
-                            </td>
-                            <td className="py-2.5 text-right">
-                              <button
-                                type="button"
-                                onClick={() => handleEliminarObjetivoPlan(p.id)}
-                                className="text-red-400 hover:text-red-300 font-bold"
-                              >
-                                ✕
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                            </span>
+                            <span className="font-mono text-xs font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-800/50 px-2 py-0.5 rounded">
+                              {p.minutos_planificados} min
+                            </span>
+                          </div>
+
+                          <div>
+                            <p className="font-bold text-sm text-neutral-100 leading-snug">{p.objetivo}</p>
+                            {p.notas && <p className="text-xs text-neutral-400 mt-1">{p.notas}</p>}
+                          </div>
+
+                          <div className="flex items-center gap-2 pt-1 border-t border-neutral-800/70">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPlanEditandoIndividual(p);
+                                setObjetivoInd(p.objetivo);
+                                setMinutosInd(p.minutos_planificados);
+                              }}
+                              className="flex-1 text-xs font-bold py-2 px-3 rounded-lg bg-neutral-950 border border-neutral-700 hover:border-emerald-500 text-neutral-200 active:scale-95 transition-all"
+                            >
+                              👤 Arqueros {cantAjustes > 0 ? `(${cantAjustes})` : ''}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleEliminarObjetivoPlan(p.id)}
+                              className="text-red-400 hover:text-red-300 bg-red-950/20 border border-red-900/40 font-bold text-xs px-3 py-2 rounded-lg active:scale-95 transition-all"
+                              title="Eliminar objetivo"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {/* 💻 VISTA ESCRITORIO: TABLA ORIGINAL (>= 768px) */}
+                  <div className="hidden md:block overflow-x-auto pt-2">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead>
+                        <tr className="border-b border-neutral-800 text-neutral-400 font-bold uppercase text-[10px]">
+                          <th className="pb-2 w-28">Período</th>
+                          <th className="pb-2">Objetivo Grupal</th>
+                          <th className="pb-2 text-right w-24">Minutos</th>
+                          <th className="pb-2 text-center w-36">Individual</th>
+                          <th className="pb-2 text-right w-16">Acción</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-neutral-800/50">
+                        {objetivosVisiblesPeriodo.map((p) => {
+                          const cantAjustes = ajustesIndividuales.filter(a => a.planificacion_id === p.id).length;
+                          return (
+                            <tr key={p.id} className="hover:bg-neutral-900/40">
+                              <td className="py-2.5 font-mono text-neutral-400">
+                                {p.semana_mes === 0 ? 'Todo el Mes' : `Semana ${p.semana_mes}`}
+                              </td>
+                              <td className="py-2.5 font-bold text-emerald-400">
+                                {p.objetivo}
+                                {p.notas && <span className="block text-[10px] text-neutral-500 font-normal">{p.notas}</span>}
+                              </td>
+                              <td className="py-2.5 text-right font-mono font-bold text-neutral-200">{p.minutos_planificados}m</td>
+                              <td className="py-2.5 text-center">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setPlanEditandoIndividual(p);
+                                    setObjetivoInd(p.objetivo);
+                                    setMinutosInd(p.minutos_planificados);
+                                  }}
+                                  className="text-[10px] font-bold px-2.5 py-1 rounded bg-neutral-900 border border-neutral-700 hover:border-emerald-500 text-neutral-200"
+                                >
+                                  👤 Arqueros {cantAjustes > 0 ? `(${cantAjustes})` : ''}
+                                </button>
+                              </td>
+                              <td className="py-2.5 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => handleEliminarObjetivoPlan(p.id)}
+                                  className="text-red-400 hover:text-red-300 font-bold"
+                                >
+                                  ✕
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
             </div>
             {/* BLOQUE 3: PERSONALIZACIÓN INDIVIDUAL (ARQUERO X ARQUERO) */}
             {planEditandoIndividual && (
-              <div className="bg-neutral-950 p-5 rounded-xl border border-emerald-700/50 space-y-4">
-                <div className="flex justify-between items-center border-b border-neutral-800 pb-2">
-                  <div className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+              <div className="bg-neutral-950 p-4 sm:p-5 rounded-xl border border-emerald-700/50 space-y-4">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-neutral-800 pb-3 sm:pb-2">
+                  <div className="text-xs font-bold text-emerald-400 uppercase tracking-wider leading-snug">
                     3. Ajuste Individual (Arquero x Arquero) — Base: {planEditandoIndividual.objetivo}
                   </div>
                   <button
                     type="button"
                     onClick={() => setPlanEditandoIndividual(null)}
-                    className="text-xs text-neutral-400 hover:text-white"
+                    className="text-xs font-semibold text-neutral-400 hover:text-white bg-neutral-900 sm:bg-transparent border border-neutral-800 sm:border-0 px-3 py-1.5 sm:p-0 rounded-lg self-end sm:self-auto active:scale-95"
                   >
                     Cerrar ✕
                   </button>
@@ -726,7 +775,7 @@ export default function PlanificacionAnualPage() {
                       value={alumnoIndSel}
                       onChange={(e) => setAlumnoIndSel(e.target.value)}
                       required
-                      className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100"
+                      className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 sm:py-2 text-neutral-100"
                     >
                       <option value="">-- Elegir Arquero --</option>
                       {alumnosEquipo.map((al) => (
@@ -741,7 +790,7 @@ export default function PlanificacionAnualPage() {
                       value={objetivoInd}
                       onChange={(e) => setObjetivoInd(e.target.value)}
                       required
-                      className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100"
+                      className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 sm:py-2 text-neutral-100"
                     />
                   </div>
                   <div>
@@ -753,18 +802,18 @@ export default function PlanificacionAnualPage() {
                       value={minutosInd}
                       onChange={(e) => setMinutosInd(Number(e.target.value))}
                       required
-                      className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100 font-mono"
+                      className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 sm:py-2 text-neutral-100 font-mono"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase py-2 px-4 rounded-lg transition-colors"
+                    className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase py-3 sm:py-2 px-4 rounded-lg transition-colors active:scale-95"
                   >
                     Guardar Ajuste
                   </button>
                 </form>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-2 pt-2">
                   {alumnosEquipo.map((al) => {
                     const ajuste = ajustesIndividuales.find(
                       (a) => a.planificacion_id === planEditandoIndividual.id && a.alumno_id === al.id
@@ -772,20 +821,20 @@ export default function PlanificacionAnualPage() {
                     return (
                       <div
                         key={al.id}
-                        className={`p-3 rounded-lg border text-xs flex justify-between items-center ${
+                        className={`p-3 rounded-lg border text-xs flex justify-between items-center gap-2 ${
                           ajuste
                             ? 'bg-emerald-950/20 border-emerald-700/50'
                             : 'bg-neutral-900/60 border-neutral-800'
                         }`}
                       >
-                        <div>
-                          <div className="font-bold text-neutral-200">{al.nombre_completo}</div>
+                        <div className="min-w-0 flex-1">
+                          <div className="font-bold text-neutral-200 truncate">{al.nombre_completo}</div>
                           {ajuste ? (
-                            <div className="text-[11px] text-emerald-400 font-semibold mt-0.5">
+                            <div className="text-[11px] text-emerald-400 font-semibold mt-0.5 break-words">
                               ★ {ajuste.objetivo_personalizado} ({ajuste.minutos_planificados}m)
                             </div>
                           ) : (
-                            <div className="text-[10px] text-neutral-500 mt-0.5">
+                            <div className="text-[10px] text-neutral-500 mt-0.5 truncate">
                               Plan grupal ({planEditandoIndividual.objetivo})
                             </div>
                           )}
@@ -794,7 +843,7 @@ export default function PlanificacionAnualPage() {
                           <button
                             type="button"
                             onClick={() => handleEliminarAjusteIndividual(ajuste.id)}
-                            className="text-red-400 hover:text-red-300 text-xs font-bold ml-2"
+                            className="text-red-400 hover:text-red-300 text-xs font-bold p-1.5 shrink-0 active:scale-95"
                             title="Volver al plan grupal"
                           >
                             ↺
@@ -812,7 +861,5 @@ export default function PlanificacionAnualPage() {
     </div>
   );
 }
-
-
 
 

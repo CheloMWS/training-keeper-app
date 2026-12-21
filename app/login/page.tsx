@@ -9,8 +9,6 @@ export default function LoginPage({
   searchParams: Promise<{ message?: string }>
 }) {
   const router = useRouter()
-  // Nota: Next.js exige desenvolver los searchParams mediante React.use() o await si es asíncrono
-  // Para simplificar en cliente, leemos el mensaje de la URL si existe
   const message = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('message') : ''
 
   const supabase = createBrowserClient(
@@ -56,14 +54,19 @@ export default function LoginPage({
 
     window.location.href = '/login?message=¡Cuenta creada con éxito! Ya puedes ingresar.'
   }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-950 px-4 text-white font-sans">
-      <div className="w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-xl p-8 shadow-2xl space-y-6">
+    <div className="flex min-h-dvh items-center justify-center bg-neutral-950 px-3 sm:px-4 py-8 text-white font-sans">
+      <div className="w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-xl p-6 sm:p-8 shadow-2xl space-y-6">
         
         {/* Cabecera del Cuadro */}
         <div className="text-center">
-          <h2 className="text-2xl font-bold tracking-tight text-emerald-400">TRAINING KEEPER APP</h2>
-          <p className="mt-1 text-sm text-neutral-400">Ingresá a tu plataforma de entrenamiento</p>
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-emerald-400">
+            TRAINING KEEPER APP
+          </h2>
+          <p className="mt-1 text-xs sm:text-sm text-neutral-400">
+            Ingresá a tu plataforma de entrenamiento
+          </p>
         </div>
         
         <form onSubmit={handleLogin} className="space-y-4">
@@ -74,32 +77,38 @@ export default function LoginPage({
           )}
 
           <div>
-            <label className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block mb-1">Correo Electrónico</label>
+            <label className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block mb-1">
+              Correo Electrónico
+            </label>
             <input
               name="email"
               type="email"
+              autoComplete="email"
               required
-              className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-3 text-neutral-100 placeholder-neutral-600 focus:border-emerald-500/50 focus:outline-none transition-all"
+              className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-3 text-neutral-100 placeholder-neutral-600 focus:border-emerald-500/50 focus:outline-none transition-all"
               placeholder="entrenador@correo.com"
             />
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block mb-1">Contraseña</label>
+            <label className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block mb-1">
+              Contraseña
+            </label>
             <input
               name="password"
               type="password"
+              autoComplete="current-password"
               required
-              className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-3 text-neutral-100 focus:border-emerald-500/50 focus:outline-none transition-all"
+              className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-3 text-neutral-100 placeholder-neutral-600 focus:border-emerald-500/50 focus:outline-none transition-all"
               placeholder="••••••••"
             />
           </div>
 
-          <div className="flex flex-col space-y-2 pt-2">
+          <div className="flex flex-col space-y-2.5 sm:space-y-2 pt-2">
             {/* BOTÓN 1: Iniciar Sesión con estilo esmeralda destacado */}
             <button
               type="submit"
-              className="w-full text-center py-2.5 bg-emerald-950/40 border border-emerald-500/50 text-emerald-400 hover:bg-emerald-500 hover:text-white rounded-lg text-xs font-bold transition-all tracking-wider uppercase"
+              className="w-full text-center py-3 sm:py-2.5 bg-emerald-950/40 border border-emerald-500/50 text-emerald-400 hover:bg-emerald-500 hover:text-white rounded-lg text-xs font-bold transition-all tracking-wider uppercase active:scale-[0.98]"
             >
               Entrar al Panel
             </button>
@@ -108,7 +117,7 @@ export default function LoginPage({
             <button
               type="button"
               onClick={handleSignup}
-              className="w-full text-center py-2.5 bg-neutral-950 border border-neutral-800 hover:border-neutral-700 text-neutral-400 hover:text-neutral-200 rounded-lg text-xs font-semibold transition-all tracking-wider"
+              className="w-full text-center py-3 sm:py-2.5 bg-neutral-950 border border-neutral-800 hover:border-neutral-700 text-neutral-400 hover:text-neutral-200 rounded-lg text-xs font-semibold transition-all tracking-wider active:scale-[0.98]"
             >
               Registrarme como Entrenador Nuevo
             </button>

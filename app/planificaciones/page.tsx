@@ -95,6 +95,7 @@ export default function PlanificacionesPage() {
     }
     inicializarModuloFiltrado()
   }, [supabase])
+
   // 2. BUSCAR EQUIPOS FILTRADOS ESTRICTAMENTE POR SUS CATEGORÍAS ASIGNADAS
   useEffect(() => {
     if (!clubSeleccionado) {
@@ -175,7 +176,6 @@ export default function PlanificacionesPage() {
     }
     buscarUltimoNumero()
   }, [clubSeleccionado, equipoSeleccionado, supabase])
-
   // Lógicas interactivas de manipulación de la grilla y el visor local
   const toggleAsistencia = (id: string) => {
     setAsistencia(prev => ({ ...prev, [id]: !prev[id] }))
@@ -210,6 +210,7 @@ export default function PlanificacionesPage() {
     setBusquedaExterno('')
     setMostrarDropdownExternos(false)
   }
+
   // 5. FUNCIÓN DE GUARDADO COMPLETO RE-ALINEADO CON SINTAXIS REMOTA
   const handleGuardarTodo = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -314,38 +315,42 @@ export default function PlanificacionesPage() {
   const ejerciciosFiltradosCatalogo = filtroObjetivo
     ? ejerciciosCatalogo.filter(e => e.objetivos === filtroObjetivo || e.subrubro === filtroObjetivo)
     : ejerciciosCatalogo
+
   return (
-    <div className="min-h-screen bg-neutral-950 text-white p-4 md:p-6 font-sans">
+    <div className="min-h-screen bg-neutral-950 text-white p-3 sm:p-4 md:p-6 pb-20 sm:pb-6 font-sans">
       <form onSubmit={handleGuardarTodo} className="max-w-7xl mx-auto space-y-4">
         
         {/* Encabezado */}
-        <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 flex justify-between items-center shadow-lg shrink-0">
+        <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 shadow-lg shrink-0">
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-emerald-400">TRAINING KEEPER APP</h1>
-            <p className="text-neutral-400 text-xs mt-0.5">Planificador Multiusuario — Armado de Sesiones con Filtros por Permisos</p>
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-emerald-400">
+              TRAINING KEEPER APP
+            </h1>
+            <p className="text-neutral-400 text-xs mt-0.5">
+              Planificador Multiusuario — Armado de Sesiones con Filtros por Permisos
+            </p>
           </div>
           <button 
             type="button" onClick={() => router.push('/')} 
-            className="text-xs text-neutral-400 hover:text-emerald-400 border border-neutral-800 px-3 py-1.5 rounded-lg transition-colors bg-neutral-950 cursor-pointer"
+            className="w-full sm:w-auto text-xs font-medium text-neutral-400 hover:text-emerald-400 border border-neutral-800 px-3.5 py-2 sm:py-1.5 rounded-lg transition-colors bg-neutral-950 cursor-pointer active:scale-95"
           >
             ← Volver al Menú
           </button>
         </div>
-
         {/* BARRA SUPERIOR: CONFIGURACIÓN MÁSTER DEL ENTRENAMIENTO */}
-        <div className="bg-neutral-900 p-4 rounded-xl border border-neutral-800 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end shadow-md shrink-0">
+        <div className="bg-neutral-900 p-4 rounded-xl border border-neutral-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end shadow-md shrink-0">
           <div>
             <label className="text-[10px] text-neutral-500 uppercase block mb-1 font-semibold tracking-wider">Fecha Práctica</label>
             <input 
               type="date" name="fecha" required defaultValue={new Date().toISOString().split('T')[0]}
-              className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-2 text-neutral-200 focus:outline-none focus:border-emerald-500/50 font-mono"
+              className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-2 text-neutral-200 focus:outline-none focus:border-emerald-500/50 font-mono [color-scheme:dark]"
             />
           </div>
           <div>
             <label className="text-[10px] text-neutral-500 uppercase block mb-1 font-semibold tracking-wider">Club Permitido</label>
             <select 
               value={clubSeleccionado} onChange={(e) => setClubSeleccionado(e.target.value)} required
-              className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-2 text-neutral-200 focus:outline-none focus:border-emerald-500/50 cursor-pointer"
+              className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-2 text-neutral-200 focus:outline-none focus:border-emerald-500/50 cursor-pointer"
             >
               <option value="">-- Elegir Club --</option>
               {clubesDisponibles.map((c, idx) => <option key={idx} value={c}>{c}</option>)}
@@ -355,7 +360,7 @@ export default function PlanificacionesPage() {
             <label className="text-[10px] text-neutral-500 uppercase block mb-1 font-semibold tracking-wider">Categoría Asignada</label>
             <select 
               value={equipoSeleccionado} onChange={(e) => setEquipoSeleccionado(e.target.value)} required disabled={!clubSeleccionado}
-              className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-2 text-neutral-200 focus:outline-none focus:border-emerald-500/50 disabled:opacity-30 cursor-pointer"
+              className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-2 text-neutral-200 focus:outline-none focus:border-emerald-500/50 disabled:opacity-30 cursor-pointer"
             >
               <option value="">-- Elegir Categoría --</option>
               {equiposDisponibles.map((cat, idx) => <option key={idx} value={cat}>{cat}</option>)}
@@ -365,21 +370,22 @@ export default function PlanificacionesPage() {
             <label className="text-[10px] text-neutral-500 uppercase block mb-1 font-semibold tracking-wider">N° Entrenamiento (Auto)</label>
             <input 
               type="number" value={numeroEntrenamiento} onChange={(e) => setNumeroEntrenamiento(e.target.value)} required
-              className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-2 text-emerald-400 font-bold focus:outline-none focus:border-emerald-500/50"
+              className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-2 text-emerald-400 font-bold focus:outline-none focus:border-emerald-500/50"
             />
           </div>
         </div>
 
         {/* CUERPO CENTRAL DE REPARTO: TRES PANELES VERTICALES */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+          
           {/* PANEL 1: CATÁLOGO MAESTRO DE EJERCICIOS */}
-          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 h-[550px] flex flex-col overflow-hidden shadow-xl">
+          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 h-auto lg:h-[550px] flex flex-col overflow-hidden shadow-xl">
             <div className="space-y-2 mb-3 shrink-0">
               <div className="text-xs font-bold text-neutral-400 uppercase tracking-wider">📚 Catálogo de Ejercicios Técnicos</div>
               
               <select
                 value={filtroObjetivo} onChange={(e) => setFiltroObjetivo(e.target.value)}
-                className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-1.5 text-emerald-400 font-bold focus:outline-none focus:border-emerald-500/50 cursor-pointer"
+                className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-2 sm:p-1.5 text-emerald-400 font-bold focus:outline-none focus:border-emerald-500/50 cursor-pointer"
               >
                 <option value="">🎯 Ver Todos los Objetivos Técnicos</option>
                 {objetivosUnicos.map((obj, idx) => <option key={idx} value={obj}>{obj}</option>)}
@@ -391,25 +397,25 @@ export default function PlanificacionesPage() {
             ) : ejerciciosFiltradosCatalogo.length === 0 ? (
               <div className="text-xs text-neutral-600 italic text-center py-12 flex-1">No hay ejercicios para este filtro.</div>
             ) : (
-              <div className="flex-1 overflow-y-auto space-y-2 pr-1">
+              <div className="max-h-96 lg:max-h-none flex-1 overflow-y-auto space-y-2.5 pr-1">
                 {ejerciciosFiltradosCatalogo.map((ej) => (
                   <div key={ej.id} className="bg-neutral-950 border border-neutral-800/60 p-3 rounded-xl flex flex-col justify-between items-start gap-2.5 hover:border-neutral-700 transition-all">
                     <div className="w-full space-y-2">
                       <div className="flex items-center gap-2 border-b border-neutral-900 pb-1.5 w-full">
-                        <span className="bg-neutral-900 border border-neutral-800 text-neutral-500 font-mono text-[8px] font-bold px-1 py-0.2 rounded">[{ej.codigo || 'KEE'}]</span>
-                        <h3 className="font-bold text-[11px] text-neutral-300 truncate flex-1" title={ej.nombre}>{ej.nombre}</h3>
+                        <span className="bg-neutral-900 border border-neutral-800 text-neutral-500 font-mono text-[9px] sm:text-[8px] font-bold px-1.5 py-0.5 rounded shrink-0">[{ej.codigo || 'KEE'}]</span>
+                        <h3 className="font-bold text-xs sm:text-[11px] text-neutral-300 truncate flex-1" title={ej.nombre}>{ej.nombre}</h3>
                         
                         {ej.multimedia_url && (
                           <a 
                             href={ej.multimedia_url} target="_blank" rel="noopener noreferrer"
-                            className="text-[9px] text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-1.5 py-0.5 rounded hover:bg-emerald-500 hover:text-white transition-all font-bold font-mono uppercase tracking-wider"
+                            className="text-[10px] sm:text-[9px] text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2 py-1 sm:px-1.5 sm:py-0.5 rounded hover:bg-emerald-500 hover:text-white transition-all font-bold font-mono uppercase tracking-wider shrink-0"
                           >
                             ▶ Video
                           </a>
                         )}
                       </div>
                       
-                      <p className="text-[9px] text-neutral-500">Objetivo: <span className="text-emerald-400/90 font-semibold">{ej.objetivos || ej.subrubro || 'General'}</span></p>
+                      <p className="text-[10px] sm:text-[9px] text-neutral-500">Objetivo: <span className="text-emerald-400/90 font-semibold">{ej.objetivos || ej.subrubro || 'General'}</span></p>
                       
                       {ej.desarrollo && (
                         <div className="text-xs text-neutral-300 bg-neutral-900 p-2.5 rounded-lg border border-neutral-800/40 text-left font-medium leading-relaxed select-text">
@@ -421,7 +427,7 @@ export default function PlanificacionesPage() {
                     
                     <button
                       type="button" onClick={() => agregarEjercicioRutina(ej)}
-                      className="w-full text-center py-1 bg-neutral-900 border border-neutral-800 hover:border-emerald-500/40 hover:text-emerald-400 text-neutral-400 text-[11px] font-bold rounded-lg transition-all cursor-pointer mt-0.5"
+                      className="w-full text-center py-2 sm:py-1 bg-neutral-900 border border-neutral-800 hover:border-emerald-500/40 hover:text-emerald-400 text-neutral-300 sm:text-neutral-400 text-xs sm:text-[11px] font-bold rounded-lg transition-all cursor-pointer mt-0.5 active:scale-95"
                     >
                       + Añadir al Visor
                     </button>
@@ -430,8 +436,9 @@ export default function PlanificacionesPage() {
               </div>
             )}
           </div>
+
           {/* PANEL 2: VISOR INTERACTIVO DE LA RUTINA DEL DÍA */}
-          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 h-[550px] flex flex-col overflow-hidden shadow-xl">
+          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 h-auto lg:h-[550px] flex flex-col overflow-hidden shadow-xl">
             <div className="text-xs font-bold text-neutral-400 uppercase tracking-wider border-b border-neutral-800 pb-2 mb-3 shrink-0">
               📋 Rutina y Bloques del Entrenamiento ({ejerciciosSeleccionados.length})
             </div>
@@ -442,15 +449,15 @@ export default function PlanificacionesPage() {
                 El visor de rutina se encuentra vacío. Añade bloques tácticos desde el catálogo de la izquierda.
               </div>
             ) : (
-              <div className="flex-1 overflow-y-auto space-y-2 pr-1">
+              <div className="max-h-80 lg:max-h-none flex-1 overflow-y-auto space-y-2 pr-1">
                 {ejerciciosSeleccionados.map((ej, index) => (
-                  <div key={ej.id} className="bg-neutral-950 border border-neutral-800/80 p-3 rounded-xl flex items-center justify-between gap-3 text-xs">
-                    <div className="space-y-0.5 truncate flex-1">
-                      <div className="flex items-center gap-1.5 truncate">
-                        <span className="text-[10px] text-neutral-500 font-mono">#{index + 1}</span>
+                  <div key={ej.id} className="bg-neutral-950 border border-neutral-800/80 p-3 rounded-xl flex items-center justify-between gap-2.5 text-xs">
+                    <div className="space-y-0.5 min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] text-neutral-500 font-mono shrink-0">#{index + 1}</span>
                         <span className="font-bold text-neutral-200 truncate">{ej.nombre}</span>
                       </div>
-                      <p className="text-[9px] text-neutral-500 truncate">Foco: <span className="text-neutral-400 font-medium">{ej.objetivos || ej.subrubro}</span></p>
+                      <p className="text-[10px] sm:text-[9px] text-neutral-500 truncate">Foco: <span className="text-neutral-400 font-medium">{ej.objetivos || ej.subrubro}</span></p>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
@@ -459,13 +466,13 @@ export default function PlanificacionesPage() {
                           type="number" min={1} max={120} 
                           value={ej.duracion}
                           onChange={(e) => cambiarDuracionEjercicio(ej.id, e.target.value)}
-                          className="w-10 text-center rounded border border-neutral-800 bg-neutral-900 py-0.5 text-xs font-bold text-emerald-400"
+                          className="w-12 sm:w-10 text-center rounded border border-neutral-800 bg-neutral-900 py-1 sm:py-0.5 text-base sm:text-xs font-bold text-emerald-400"
                         />
                         <span className="text-neutral-500 text-[10px]">min</span>
                       </div>
                       <button
                         type="button" onClick={() => quitarEjercicioRutina(ej.id)}
-                        className="text-red-400/80 hover:text-red-400 text-xs font-bold px-1 cursor-pointer"
+                        className="text-red-400/80 hover:text-red-400 text-sm sm:text-xs font-bold p-1.5 sm:px-1 cursor-pointer active:scale-95"
                       >
                         ✕
                       </button>
@@ -476,8 +483,8 @@ export default function PlanificacionesPage() {
             )}
           </div>
           {/* PANEL 3: ASISTENCIA OFICIAL DEL PLANTEL + INVITADOS */}
-          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 h-[550px] flex flex-col overflow-hidden shadow-xl">
-            <div className="text-xs font-bold text-neutral-400 uppercase tracking-wider border-b border-neutral-800 pb-2 mb-2 shrink-0">
+          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 h-auto lg:h-[550px] flex flex-col overflow-hidden shadow-xl">
+            <div className="text-xs font-bold text-neutral-400 uppercase tracking-wider border-b border-neutral-800 pb-2 mb-3 shrink-0">
               👥 Asistencia diaria de los Arqueros ({arquerosFiltrados.length})
             </div>
 
@@ -500,22 +507,22 @@ export default function PlanificacionesPage() {
                       setMostrarDropdownExternos(true)
                     }}
                     onFocus={() => setMostrarDropdownExternos(true)}
-                    className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-2 text-neutral-200 focus:outline-none focus:border-emerald-500/50 placeholder-neutral-500"
+                    className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-2.5 sm:p-2 text-neutral-200 focus:outline-none focus:border-emerald-500/50 placeholder-neutral-500"
                   />
                   {mostrarDropdownExternos && sugerenciasAlumnosExternos.length > 0 && (
-                    <div className="absolute z-50 left-0 right-0 mt-1 bg-neutral-900 border border-neutral-800 rounded-lg shadow-xl overflow-hidden max-h-40 overflow-y-auto">
+                    <div className="absolute z-50 left-0 right-0 mt-1 bg-neutral-900 border border-neutral-800 rounded-lg shadow-xl overflow-hidden max-h-48 overflow-y-auto">
                       {sugerenciasAlumnosExternos.map((alumno) => (
                         <button
                           key={alumno.id}
                           type="button"
                           onClick={() => agregarJugadorExterno(alumno)}
-                          className="w-full text-left px-3 py-2 text-xs hover:bg-neutral-800 transition-colors flex justify-between items-center border-b border-neutral-950 last:border-0"
+                          className="w-full text-left px-3 py-2.5 sm:py-2 text-xs hover:bg-neutral-800 active:bg-neutral-800 transition-colors flex justify-between items-center border-b border-neutral-950 last:border-0"
                         >
-                          <div>
-                            <p className="font-semibold text-neutral-200">{alumno.nombre_completo}</p>
-                            <p className="text-[10px] text-neutral-500">{alumno.categoria} • {alumno.club || 'Sin Club'}</p>
+                          <div className="min-w-0 pr-2">
+                            <p className="font-semibold text-neutral-200 truncate">{alumno.nombre_completo}</p>
+                            <p className="text-[10px] text-neutral-500 truncate">{alumno.categoria} • {alumno.club || 'Sin Club'}</p>
                           </div>
-                          <span className="text-[10px] text-emerald-400 bg-emerald-950/40 border border-emerald-800/30 px-1.5 py-0.5 rounded font-bold">
+                          <span className="text-[10px] text-emerald-400 bg-emerald-950/40 border border-emerald-800/30 px-2 py-1 sm:px-1.5 sm:py-0.5 rounded font-bold shrink-0">
                             + Invitar
                           </span>
                         </button>
@@ -523,7 +530,7 @@ export default function PlanificacionesPage() {
                     </div>
                   )}
                   {mostrarDropdownExternos && busquedaExterno.trim() !== '' && sugerenciasAlumnosExternos.length === 0 && (
-                    <div className="absolute z-50 left-0 right-0 mt-1 bg-neutral-900 border border-neutral-800 rounded-lg p-2 text-center text-xs text-neutral-500">
+                    <div className="absolute z-50 left-0 right-0 mt-1 bg-neutral-900 border border-neutral-800 rounded-lg p-2.5 text-center text-xs text-neutral-500">
                       No se encontraron alumnos de otros equipos.
                     </div>
                   )}
@@ -535,28 +542,28 @@ export default function PlanificacionesPage() {
                     No se registran alumnos dados de alta en este plantel.
                   </div>
                 ) : (
-                  <div className="flex-1 overflow-y-auto space-y-2 pr-1" onClick={() => setMostrarDropdownExternos(false)}>
+                  <div className="max-h-72 lg:max-h-none flex-1 overflow-y-auto space-y-2 pr-1" onClick={() => setMostrarDropdownExternos(false)}>
                     {arquerosFiltrados.map((arq) => {
                       const esExterno = arq.club !== clubSeleccionado || arq.categoria !== equipoSeleccionado
                       return (
                         <div 
                           key={arq.id} 
                           onClick={() => toggleAsistencia(arq.id)}
-                          className={`flex items-center justify-between px-3 py-2 rounded-lg border text-xs cursor-pointer transition-all ${
+                          className={`flex items-center justify-between gap-2 px-3 py-2.5 sm:py-2 rounded-lg border text-xs cursor-pointer transition-all active:scale-[0.99] ${
                             asistencia[arq.id] 
                               ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-400 shadow-sm' 
                               : 'bg-red-950/20 border-red-900/40 text-red-400 opacity-60'
                           }`}
                         >
-                          <div className="truncate max-w-[160px] space-y-0.5">
+                          <div className="min-w-0 flex-1 space-y-0.5">
                             <p className="font-bold truncate">{arq.nombre_completo}</p>
                             {esExterno && (
-                              <p className="text-[9px] text-amber-400/90 font-medium font-mono uppercase tracking-tight">
+                              <p className="text-[10px] sm:text-[9px] text-amber-400/90 font-medium font-mono uppercase tracking-tight truncate">
                                 🌟 {arq.club || 'Invitado'} ({arq.categoria})
                               </p>
                             )}
                           </div>
-                          <span className={`font-mono text-[9px] uppercase font-bold px-1.5 py-0.5 rounded border shrink-0 ${
+                          <span className={`font-mono text-[10px] sm:text-[9px] uppercase font-bold px-2 py-1 sm:px-1.5 sm:py-0.5 rounded border shrink-0 ${
                             asistencia[arq.id]
                               ? 'bg-emerald-950 text-emerald-400 border-emerald-800/40'
                               : 'bg-red-950 text-red-400 border-red-900/40'
@@ -577,7 +584,7 @@ export default function PlanificacionesPage() {
                       type="text" name="objetivo" required
                       value={objetivoSesion} onChange={(e) => setObjetivoSesion(e.target.value)}
                       placeholder="Ej: Blocaje bajo y transiciones rápidas"
-                      className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-2 text-neutral-200 focus:outline-none focus:border-emerald-500/50"
+                      className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-2.5 sm:p-2 text-neutral-200 focus:outline-none focus:border-emerald-500/50"
                     />
                   </div>
                   <div>
@@ -585,12 +592,12 @@ export default function PlanificacionesPage() {
                     <textarea
                       rows={2} value={observacionesGlobales} onChange={(e) => setObservacionesGlobales(e.target.value)}
                       placeholder="Comentarios sobre el rendimiento del plantel..."
-                      className="w-full text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-2 text-neutral-200 focus:outline-none focus:border-emerald-500/50 resize-none"
+                      className="w-full text-base sm:text-xs rounded-lg border border-neutral-800 bg-neutral-950 p-2.5 sm:p-2 text-neutral-200 focus:outline-none focus:border-emerald-500/50 resize-none"
                     />
                   </div>
                   <button
                     type="submit" disabled={guardando}
-                    className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:bg-neutral-800 text-white disabled:text-neutral-500 font-bold rounded-xl text-xs transition-colors shadow-lg uppercase tracking-wider cursor-pointer"
+                    className="w-full py-3 sm:py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:bg-neutral-800 text-white disabled:text-neutral-500 font-bold rounded-xl text-xs transition-colors shadow-lg uppercase tracking-wider cursor-pointer active:scale-[0.98]"
                   >
                     {guardando ? 'Sincronizando con Supabase...' : '💾 Guardar Planificación Oficial'}
                   </button>
@@ -604,4 +611,3 @@ export default function PlanificacionesPage() {
     </div>
   )
 }
-

@@ -28,9 +28,15 @@ function BotonFlotanteTema() {
     <button
       type="button"
       onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-      className="fixed bottom-6 right-6 z-50 p-3 rounded-full border border-neutral-800 bg-neutral-900 text-neutral-200 hover:text-emerald-400 hover:border-emerald-500/40 shadow-2xl transition-all font-medium text-xs flex items-center gap-2 cursor-pointer"
+      aria-label="Cambiar tema claro u oscuro"
+      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 p-3 sm:px-4 sm:py-3 rounded-full border border-neutral-800 bg-neutral-900/95 backdrop-blur-sm text-neutral-200 hover:text-emerald-400 hover:border-emerald-500/40 shadow-2xl transition-all active:scale-95 font-medium text-xs flex items-center gap-2 cursor-pointer"
     >
-      {theme === 'dark' ? '☀️ Modo Claro' : '🌙 Modo Oscuro'}
+      <span className="text-sm sm:text-xs">
+        {theme === 'dark' ? '☀️' : '🌙'}
+      </span>
+      <span className="hidden sm:inline">
+        {theme === 'dark' ? 'Modo Claro' : 'Modo Oscuro'}
+      </span>
     </button>
   )
 }
@@ -42,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning 
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col relative">
+      <body className="min-h-dvh flex flex-col relative overflow-x-hidden">
         <ThemeProvider attribute="class" defaultTheme="dark">
           {children}
           {/* Inyectamos el botón aquí para que flote de forma global sobre cualquier pantalla */}
