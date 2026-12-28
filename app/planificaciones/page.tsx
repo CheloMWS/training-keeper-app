@@ -62,8 +62,9 @@ export default function PlanificacionesPage() {
       const { data: dataEjercicios } = await supabase
         .from('ejercicios')
         .select('id, codigo, nombre, rubro, multimedia_url, desarrollo, objetivos, subrubro')
-        .order('nombre', { ascending: true })
-
+        .order('id', { ascending: false })
+        .range(0, 4999);
+        
       if (dataEjercicios) {
         setEjerciciosCatalogo(dataEjercicios)
         const objs = Array.from(new Set(dataEjercicios.map(e => e.objetivos || e.subrubro).filter(Boolean))) as string[]

@@ -25,6 +25,7 @@ export default function CargarEjercicio() {
 
   const [busquedaObjetivo, setBusquedaObjetivo] = useState('');
   const [generandoCodigo, setGenerandoCodigo] = useState(false);
+  const [analizandoIA, setAnalizandoIA] = useState(false);
 
   const [filtroRubro, setFiltroRubro] = useState('');
   const [filtroObjetivo, setFiltroObjetivo] = useState('');
@@ -35,17 +36,23 @@ export default function CargarEjercicio() {
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
 
-  const generarSiguienteCodigoUnico = async (nombreRubro: string): Promise<string> => {
-    if (!nombreRubro || nombreRubro.trim() === '') return '';
+  const generarSiguienteCodigoUnico = async (
+    nombreRubro: string,
+    nombreObjetivo: string
+  ): Promise<string> => {
+    if (!nombreRubro || !nombreObjetivo) return '';
 
-    const prefijo = nombreRubro
-      .trim()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-zA-Z]/g, '')
-      .substring(0, 3)
-      .toUpperCase()
-      .padEnd(3, 'X');
+    const limpiar = (txt: string, largo: number) =>
+      txt
+        .trim()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9]/g, '')
+        .substring(0, largo)
+        .toUpperCase()
+        .padEnd(largo, 'X');
+
+    const prefijo = `${limpiar(nombreRubro, 3)}${limpiar(nombreObjetivo, 2)}`;
 
     const { data: existentes, error } = await supabase
       .from('ejercicios')
@@ -67,7 +74,7 @@ export default function CargarEjercicio() {
         codigosUsados.add(limpio);
 
         if (limpio.startsWith(prefijo)) {
-          const num = parseInt(limpio.slice(3), 10);
+          const num = parseInt(limpio.slice(5), 10);
           if (!isNaN(num) && num > maxNumero) {
             maxNumero = num;
           }
@@ -75,7 +82,7 @@ export default function CargarEjercicio() {
       });
     }
 
-    let siguiente = Math.max(maxNumero, codigosUsados.size) + 1;
+    let siguiente = maxNumero + 1;
     let candidato = `${prefijo}${String(siguiente).padStart(4, '0')}`;
 
     while (codigosUsados.has(candidato)) {
@@ -85,11 +92,12 @@ export default function CargarEjercicio() {
 
     return candidato;
   };
+
   const cargarEjercicios = async () => {
     const { data: ejercicios } = await supabase
       .from('ejercicios')
       .select('*')
-      .order('codigo', { ascending: true });
+      .order('codigo', { ascending: false });
 
     if (ejercicios) setEjerciciosDB(ejercicios);
   };
@@ -114,41 +122,52 @@ export default function CargarEjercicio() {
 
     descargarDatosIniciales();
   }, []);
+  useEffect(() => {
+    setBusquedaObjetivo('');
+
+    if (!formData.rubro) {
+      setObjetivosFiltrados([]);
+      setFormData(prev => ({ ...prev, objetivo: '', codigo: '' }));
+      return;
+    }
+
+    const rubroActual = rubrosDB.find(r => r.nombre === formData.rubro);
+    if (rubroActual) {
+      const filtrados = subrubrosDB.filter(s => s.rubro_id === rubroActual.id);
+      setObjetivosFiltrados(filtrados);
+
+      const objetivoEsValido = filtrados.some(s => s.nombre === formData.objetivo);
+      if (formData.objetivo && !objetivoEsValido) {
+        setFormData(prev => ({ ...prev, objetivo: '', codigo: '' }));
+      }
+    } else {
+      setObjetivosFiltrados([]);
+    }
+  }, [formData.rubro, rubrosDB, subrubrosDB]);
 
   useEffect(() => {
     let cancelado = false;
 
-    const actualizarPorRubro = async () => {
-      setBusquedaObjetivo('');
-
-      if (!formData.rubro) {
-        setObjetivosFiltrados([]);
-        setFormData(prev => ({ ...prev, objetivo: '', codigo: '' }));
+    const actualizarCodigo = async () => {
+      if (!formData.rubro || !formData.objetivo) {
+        setFormData(prev => (prev.codigo ? { ...prev, codigo: '' } : prev));
         return;
       }
 
-      const rubroActual = rubrosDB.find(r => r.nombre === formData.rubro);
-      if (rubroActual) {
-        const filtrados = subrubrosDB.filter(s => s.rubro_id === rubroActual.id);
-        setObjetivosFiltrados(filtrados);
-      } else {
-        setObjetivosFiltrados([]);
-      }
-
       setGenerandoCodigo(true);
-      const nuevoCodigo = await generarSiguienteCodigoUnico(formData.rubro);
+      const nuevoCodigo = await generarSiguienteCodigoUnico(formData.rubro, formData.objetivo);
       if (!cancelado) {
-        setFormData(prev => ({ ...prev, objetivo: '', codigo: nuevoCodigo }));
+        setFormData(prev => ({ ...prev, codigo: nuevoCodigo }));
         setGenerandoCodigo(false);
       }
     };
 
-    actualizarPorRubro();
+    actualizarCodigo();
 
     return () => {
       cancelado = true;
     };
-  }, [formData.rubro, rubrosDB, subrubrosDB]);
+  }, [formData.rubro, formData.objetivo]);
 
   const objetivosVisibles = useMemo(() => {
     if (!busquedaObjetivo.trim()) return objetivosFiltrados;
@@ -207,6 +226,68 @@ export default function CargarEjercicio() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const handleAnalizarInstagram = async () => {
+    const url = formData.multimedia_url.trim();
+    if (!url) {
+      setMensaje({ tipo: 'error', texto: 'Primero pega el enlace del video de Instagram.' });
+      return;
+    }
+
+    setAnalizandoIA(true);
+    setMensaje({ tipo: '', texto: '' });
+
+    try {
+      const res = await fetch('/api/analizar-instagram', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url,
+          rubros: rubrosDB,
+          subrubros: subrubrosDB,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'No se pudo analizar el video.');
+      }
+
+      const rubroValido = rubrosDB.find(
+        r => r.nombre.toLowerCase() === (data.rubro || '').toLowerCase()
+      );
+      const objetivoValido = rubroValido
+        ? subrubrosDB.find(
+            s =>
+              s.rubro_id === rubroValido.id &&
+              s.nombre.toLowerCase() === (data.objetivo || '').toLowerCase()
+          )
+        : null;
+
+      setFormData(prev => ({
+        ...prev,
+        nombre: data.nombre || prev.nombre,
+        rubro: rubroValido ? rubroValido.nombre : prev.rubro,
+        objetivo: objetivoValido ? objetivoValido.nombre : prev.objetivo,
+        cantidad_jugadores: data.cantidad_jugadores || prev.cantidad_jugadores,
+        desarrollo: data.desarrollo || prev.desarrollo,
+      }));
+
+      setMensaje({
+        tipo: 'exito',
+        texto: '✨ Video analizado con IA. Revisa los campos autocompletados antes de guardar.',
+      });
+    } catch (error: any) {
+      console.error(error);
+      setMensaje({
+        tipo: 'error',
+        texto: `Error al analizar con IA: ${error.message}`,
+      });
+    } finally {
+      setAnalizandoIA(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setCargando(true);
@@ -214,8 +295,8 @@ export default function CargarEjercicio() {
 
     try {
       let codigoFinal = formData.codigo.trim();
-      if (!codigoFinal && formData.rubro) {
-        codigoFinal = await generarSiguienteCodigoUnico(formData.rubro);
+      if (!codigoFinal && formData.rubro && formData.objetivo) {
+        codigoFinal = await generarSiguienteCodigoUnico(formData.rubro, formData.objetivo);
       } else if (codigoFinal) {
         const { data: yaExiste } = await supabase
           .from('ejercicios')
@@ -224,7 +305,7 @@ export default function CargarEjercicio() {
           .maybeSingle();
 
         if (yaExiste) {
-          codigoFinal = await generarSiguienteCodigoUnico(formData.rubro);
+          codigoFinal = await generarSiguienteCodigoUnico(formData.rubro, formData.objetivo);
         }
       }
 
@@ -306,7 +387,6 @@ export default function CargarEjercicio() {
           </Link>
         </div>
 
-        {/* Pestañas Adaptables */}
         <div className="grid grid-cols-2 sm:flex gap-2 mb-6 border-b border-neutral-800 pb-4 print:hidden">
           <button
             type="button"
@@ -347,6 +427,34 @@ export default function CargarEjercicio() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+              <div className="bg-neutral-950/80 border border-neutral-800 rounded-xl p-4">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">
+                  Link del Video (Instagram / YouTube) o Esquema
+                </label>
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <input 
+                    type="url" 
+                    name="multimedia_url" 
+                    placeholder="Ej: https://instagram.com..." 
+                    value={formData.multimedia_url} 
+                    onChange={handleChange} 
+                    className="flex-1 bg-neutral-900 border border-neutral-800 rounded-lg px-4 py-3 sm:py-2.5 text-base sm:text-sm focus:outline-none focus:border-emerald-500 text-emerald-400" 
+                  />
+                  {formData.multimedia_url.includes('instagram.com') && (
+                    <button
+                      type="button"
+                      onClick={handleAnalizarInstagram}
+                      disabled={analizandoIA}
+                      className="bg-emerald-600 hover:bg-emerald-500 disabled:bg-neutral-800 disabled:text-neutral-500 text-white font-semibold text-xs uppercase tracking-wider px-4 py-3 sm:py-2.5 rounded-lg shadow transition-all active:scale-95 whitespace-nowrap"
+                    >
+                      {analizandoIA ? '⏳ Analizando...' : '✨ Completar con IA'}
+                    </button>
+                  )}
+                </div>
+                <p className="text-[11px] text-neutral-500 mt-1.5">
+                  Si pegas un link de Instagram, presiona <strong className="text-neutral-300">Completar con IA</strong> para rellenar automáticamente los datos desde el video.
+                </p>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">
@@ -358,7 +466,7 @@ export default function CargarEjercicio() {
                     required
                     readOnly
                     tabIndex={-1}
-                    placeholder={generandoCodigo ? 'Generando...' : 'Automático según Tipo'}
+                    placeholder={generandoCodigo ? 'Generando...' : 'Elige Tipo y Objetivo'}
                     value={generandoCodigo ? 'Generando...' : formData.codigo}
                     className="w-full bg-neutral-950/70 border border-neutral-800 rounded-lg px-4 py-3 sm:py-2.5 text-base sm:text-sm font-mono font-bold text-emerald-400 cursor-not-allowed select-none focus:outline-none"
                   />
@@ -373,6 +481,7 @@ export default function CargarEjercicio() {
                   />
                 </div>
               </div>
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">
@@ -449,16 +558,6 @@ export default function CargarEjercicio() {
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">
-                  Link del Video o Imagen Esquema
-                </label>
-                <input 
-                  type="url" name="multimedia_url" placeholder="Ej: https://youtube.com..." value={formData.multimedia_url} onChange={handleChange} 
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-4 py-3 sm:py-2.5 text-base sm:text-sm focus:outline-none focus:border-emerald-500 text-emerald-400" 
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">
                   Desarrollo Paso a Paso
                 </label>
                 <textarea 
@@ -470,7 +569,7 @@ export default function CargarEjercicio() {
               <div className="flex justify-end pt-3 sm:pt-4">
                 <button 
                   type="submit" 
-                  disabled={cargando || generandoCodigo}
+                  disabled={cargando || generandoCodigo || analizandoIA}
                   className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 disabled:bg-neutral-800 disabled:text-neutral-500 text-white font-semibold text-sm uppercase tracking-wide px-8 py-3.5 sm:py-3 rounded-lg shadow-md transition-all active:scale-[0.98]"
                 >
                   {cargando ? 'Guardando...' : 'Guardar Ejercicio'}
@@ -526,7 +625,7 @@ export default function CargarEjercicio() {
                     type="text"
                     value={filtroTexto}
                     onChange={(e) => setFiltroTexto(e.target.value)}
-                    placeholder="Ej: TEC0001 o rebote..."
+                    placeholder="Ej: TEJU001 o rebote..."
                     className="w-full bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-sm text-neutral-200 placeholder:text-neutral-500 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
@@ -603,14 +702,12 @@ export default function CargarEjercicio() {
                 </div>
               </div>
             </div>
-
             {ejerciciosFiltrados.length === 0 ? (
               <div className="text-center py-10 sm:py-12 bg-neutral-950/50 border border-neutral-800 rounded-xl text-neutral-400 text-sm">
                 No se encontraron ejercicios con los filtros seleccionados.
               </div>
             ) : (
               <>
-                {/* 📱 VISTA MÓVIL: TARJETAS TÁCTILES (< 768px, oculta al imprimir) */}
                 <div className="grid grid-cols-1 gap-3.5 md:hidden print:hidden">
                   {ejerciciosFiltrados.map((ej) => {
                     const tieneVideo = Boolean(ej.multimedia_url && ej.multimedia_url.trim() !== '');
@@ -663,7 +760,6 @@ export default function CargarEjercicio() {
                   })}
                 </div>
 
-                {/* 💻 VISTA ESCRITORIO E IMPRESIÓN: TABLA ORIGINAL (Oculta en móvil, visible >= 768px o al imprimir) */}
                 <div className="hidden md:block print:block overflow-x-auto border border-neutral-800 rounded-xl print:border-neutral-300 print:rounded-none">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
@@ -729,4 +825,5 @@ export default function CargarEjercicio() {
     </div>
   );
 }
+
 
