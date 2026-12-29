@@ -185,33 +185,56 @@ export default function CargarEjercicio() {
     );
   }, [objetivosFiltrados, busquedaObjetivo]);
 
-  const objetivosParaFiltro = useMemo(() => {
-    if (!filtroRubro) {
-      const unicos = Array.from(new Set(subrubrosDB.map(s => s.nombre).filter(Boolean))).sort();
-      return unicos as string[];
-    }
-    const rubroObj = rubrosDB.find(r => r.nombre === filtroRubro);
-    if (!rubroObj) return [];
-    const filtrados = subrubrosDB
-      .filter(s => s.rubro_id === rubroObj.id)
-      .map(s => s.nombre)
-      .filter(Boolean);
-    return Array.from(new Set(filtrados)).sort() as string[];
-  }, [filtroRubro, rubrosDB, subrubrosDB]);
+  // 1. Extraer las Clasificaciones (Rubros) reales existentes en los ejercicios cargados
+  const rubrosParaFiltro = useMemo(() => {
+    const unicos = Array.from(
+      new Set(
+        ejerciciosDB
+          .map(ej => (ej.rubro || '').trim())
+          .filter(Boolean)
+      )
+    ).sort();
+    return unicos;
+  }, [ejerciciosDB]);
 
+  // 2. Extraer los Objetivos reales existentes en los ejercicios (filtrados por rubro si hay uno elegido)
+  const objetivosParaFiltro = useMemo(() => {
+    const ejerciciosBase = filtroRubro
+      ? ejerciciosDB.filter(
+          ej => (ej.rubro || '').trim().toLowerCase() === filtroRubro.trim().toLowerCase()
+        )
+      : ejerciciosDB;
+
+    const unicos = Array.from(
+      new Set(
+        ejerciciosBase
+          .map(ej => (ej.objetivos || ej.subrubro || '').trim())
+          .filter(Boolean)
+      )
+    ).sort();
+
+    return unicos;
+  }, [ejerciciosDB, filtroRubro]);
+
+  // 3. Filtrado tolerante a espacios y mayúsculas/minúsculas
   const ejerciciosFiltrados = useMemo(() => {
     return ejerciciosDB.filter(ej => {
-      if (filtroRubro && ej.rubro !== filtroRubro) return false;
+      if (filtroRubro) {
+        const rubroEj = (ej.rubro || '').trim().toLowerCase();
+        if (rubroEj !== filtroRubro.trim().toLowerCase()) return false;
+      }
 
-      const objEjercicio = ej.objetivos || ej.subrubro || '';
-      if (filtroObjetivo && objEjercicio !== filtroObjetivo) return false;
+      if (filtroObjetivo) {
+        const objEjercicio = (ej.objetivos || ej.subrubro || '').trim().toLowerCase();
+        if (objEjercicio !== filtroObjetivo.trim().toLowerCase()) return false;
+      }
 
       const tieneVideo = Boolean(ej.multimedia_url && ej.multimedia_url.trim() !== '');
       if (filtroVideo === 'con_video' && !tieneVideo) return false;
       if (filtroVideo === 'sin_video' && tieneVideo) return false;
 
       if (filtroTexto.trim() !== '') {
-        const q = filtroTexto.toLowerCase();
+        const q = filtroTexto.trim().toLowerCase();
         const coincideCodigo = (ej.codigo || '').toLowerCase().includes(q);
         const coincideNombre = (ej.nombre || '').toLowerCase().includes(q);
         if (!coincideCodigo && !coincideNombre) return false;
@@ -397,7 +420,7 @@ export default function CargarEjercicio() {
                 : 'bg-neutral-950 text-neutral-400 hover:text-white border border-neutral-800'
             }`}
           >
-            + Cargar Nuevo
+                      + Cargar Nuevo
           </button>
 
           <button
@@ -427,34 +450,6 @@ export default function CargarEjercicio() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
-              <div className="bg-neutral-950/80 border border-neutral-800 rounded-xl p-4">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">
-                  Link del Video (Instagram / YouTube) o Esquema
-                </label>
-                <div className="flex flex-col sm:flex-row gap-2.5">
-                  <input 
-                    type="url" 
-                    name="multimedia_url" 
-                    placeholder="Ej: https://instagram.com..." 
-                    value={formData.multimedia_url} 
-                    onChange={handleChange} 
-                    className="flex-1 bg-neutral-900 border border-neutral-800 rounded-lg px-4 py-3 sm:py-2.5 text-base sm:text-sm focus:outline-none focus:border-emerald-500 text-emerald-400" 
-                  />
-                  {formData.multimedia_url.includes('instagram.com') && (
-                    <button
-                      type="button"
-                      onClick={handleAnalizarInstagram}
-                      disabled={analizandoIA}
-                      className="bg-emerald-600 hover:bg-emerald-500 disabled:bg-neutral-800 disabled:text-neutral-500 text-white font-semibold text-xs uppercase tracking-wider px-4 py-3 sm:py-2.5 rounded-lg shadow transition-all active:scale-95 whitespace-nowrap"
-                    >
-                      {analizandoIA ? '⏳ Analizando...' : '✨ Completar con IA'}
-                    </button>
-                  )}
-                </div>
-                <p className="text-[11px] text-neutral-500 mt-1.5">
-                  Si pegas un link de Instagram, presiona <strong className="text-neutral-300">Completar con IA</strong> para rellenar automáticamente los datos desde el video.
-                </p>
-              </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">
@@ -466,7 +461,7 @@ export default function CargarEjercicio() {
                     required
                     readOnly
                     tabIndex={-1}
-                    placeholder={generandoCodigo ? 'Generando...' : 'Elige Tipo y Objetivo'}
+                    placeholder={generandoCodigo ? 'Generando...' : 'Automático según Tipo'}
                     value={generandoCodigo ? 'Generando...' : formData.codigo}
                     className="w-full bg-neutral-950/70 border border-neutral-800 rounded-lg px-4 py-3 sm:py-2.5 text-base sm:text-sm font-mono font-bold text-emerald-400 cursor-not-allowed select-none focus:outline-none"
                   />
@@ -481,7 +476,6 @@ export default function CargarEjercicio() {
                   />
                 </div>
               </div>
-
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">
@@ -558,6 +552,16 @@ export default function CargarEjercicio() {
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">
+                  Link del Video o Imagen Esquema
+                </label>
+                <input 
+                  type="url" name="multimedia_url" placeholder="Ej: https://youtube.com..." value={formData.multimedia_url} onChange={handleChange} 
+                  className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-4 py-3 sm:py-2.5 text-base sm:text-sm focus:outline-none focus:border-emerald-500 text-emerald-400" 
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">
                   Desarrollo Paso a Paso
                 </label>
                 <textarea 
@@ -569,7 +573,7 @@ export default function CargarEjercicio() {
               <div className="flex justify-end pt-3 sm:pt-4">
                 <button 
                   type="submit" 
-                  disabled={cargando || generandoCodigo || analizandoIA}
+                  disabled={cargando || generandoCodigo}
                   className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 disabled:bg-neutral-800 disabled:text-neutral-500 text-white font-semibold text-sm uppercase tracking-wide px-8 py-3.5 sm:py-3 rounded-lg shadow-md transition-all active:scale-[0.98]"
                 >
                   {cargando ? 'Guardando...' : 'Guardar Ejercicio'}
@@ -595,8 +599,8 @@ export default function CargarEjercicio() {
                     className="w-full bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-sm text-neutral-200 focus:outline-none focus:border-emerald-500"
                   >
                     <option value="">Todas las clasificaciones</option>
-                    {rubrosDB.map(r => (
-                      <option key={r.id} value={r.nombre}>{r.nombre}</option>
+                    {rubrosParaFiltro.map(rubro => (
+                      <option key={rubro} value={rubro}>{rubro}</option>
                     ))}
                   </select>
                 </div>
@@ -625,7 +629,7 @@ export default function CargarEjercicio() {
                     type="text"
                     value={filtroTexto}
                     onChange={(e) => setFiltroTexto(e.target.value)}
-                    placeholder="Ej: TEJU001 o rebote..."
+                    placeholder="Ej: TEC0001 o rebote..."
                     className="w-full bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-sm text-neutral-200 placeholder:text-neutral-500 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
@@ -684,7 +688,6 @@ export default function CargarEjercicio() {
                 </div>
               </div>
             </div>
-
             <div className="hidden print:block border-b-2 border-black pb-3 mb-4">
               <div className="flex justify-between items-end">
                 <div>
@@ -702,12 +705,14 @@ export default function CargarEjercicio() {
                 </div>
               </div>
             </div>
+
             {ejerciciosFiltrados.length === 0 ? (
               <div className="text-center py-10 sm:py-12 bg-neutral-950/50 border border-neutral-800 rounded-xl text-neutral-400 text-sm">
                 No se encontraron ejercicios con los filtros seleccionados.
               </div>
             ) : (
               <>
+                {/* 📱 VISTA MÓVIL: TARJETAS TÁCTILES (< 768px, oculta al imprimir) */}
                 <div className="grid grid-cols-1 gap-3.5 md:hidden print:hidden">
                   {ejerciciosFiltrados.map((ej) => {
                     const tieneVideo = Boolean(ej.multimedia_url && ej.multimedia_url.trim() !== '');
@@ -759,7 +764,7 @@ export default function CargarEjercicio() {
                     );
                   })}
                 </div>
-
+                {/* 💻 VISTA ESCRITORIO E IMPRESIÓN: TABLA ORIGINAL (Oculta en móvil, visible >= 768px o al imprimir) */}
                 <div className="hidden md:block print:block overflow-x-auto border border-neutral-800 rounded-xl print:border-neutral-300 print:rounded-none">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
@@ -825,5 +830,3 @@ export default function CargarEjercicio() {
     </div>
   );
 }
-
-
